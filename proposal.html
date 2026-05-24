@@ -320,28 +320,38 @@
         font-size: 13px;
       }
 
-      .fit-map {
+      .journey-scene {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1.12fr) 34px minmax(0, 1fr);
-        gap: 10px;
-        align-items: stretch;
+        gap: 18px;
         margin-top: 20px;
-      }
-
-      .map-box {
-        min-height: 210px;
-        padding: 18px;
+        padding: 20px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: var(--surface);
+        background:
+          linear-gradient(135deg, rgba(226, 252, 249, 0.68), rgba(255, 255, 255, 0.92)),
+          var(--surface);
       }
 
-      .map-box.core {
-        border-color: rgba(41, 184, 202, 0.5);
-        background: var(--surface-mint);
+      .journey-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 52px minmax(0, 0.92fr) 52px minmax(0, 0.9fr);
+        gap: 10px;
+        align-items: center;
       }
 
-      .map-label {
+      .scene-card {
+        min-height: 250px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.88);
+      }
+
+      .scene-card h3 {
+        margin-bottom: 10px;
+      }
+
+      .scene-kicker {
         display: inline-flex;
         margin-bottom: 8px;
         color: var(--primary-dark);
@@ -349,43 +359,181 @@
         font-weight: 900;
       }
 
-      .map-arrow {
-        display: grid;
-        place-items: center;
-        color: var(--primary-dark);
-        font-size: 28px;
+      .browser-bar,
+      .phone-bar,
+      .chat-header,
+      .clinic-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: -2px -2px 14px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-size: 12px;
         font-weight: 900;
       }
 
-      .mini-steps {
-        display: grid;
-        gap: 7px;
-        margin-top: 12px;
+      .browser-dots {
+        display: flex;
+        gap: 5px;
       }
 
-      .mini-step {
-        padding: 8px 10px;
+      .browser-dots span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+
+      .site-buttons,
+      .phone-steps,
+      .clinic-rows,
+      .service-stack {
+        display: grid;
+        gap: 8px;
+      }
+
+      .site-button,
+      .phone-step,
+      .clinic-row,
+      .service-pill {
+        padding: 10px 12px;
         border: 1px solid var(--line);
         border-radius: 7px;
-        background: rgba(255, 255, 255, 0.72);
+        background: #fff;
         color: var(--muted);
         font-size: 13px;
         font-weight: 800;
       }
 
-      .two-lanes {
+      .site-button.muted {
+        color: #8d7a74;
+        background: #fbf8fb;
+      }
+
+      .site-button.line,
+      .phone-step.active,
+      .service-pill.active {
+        border-color: rgba(41, 184, 202, 0.6);
+        background: var(--surface-mint);
+        color: var(--primary-dark);
+      }
+
+      .scene-arrow {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-        margin-top: 14px;
+        place-items: center;
+        min-height: 80px;
+        color: var(--primary-dark);
+        font-size: 12px;
+        font-weight: 900;
+        text-align: center;
       }
 
-      .lane {
-        border-left: 5px solid var(--accent);
+      .scene-arrow strong {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        margin: 0 auto 6px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 20px;
       }
 
-      .lane.clinic {
-        border-left-color: var(--primary);
+      .chat-body {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #f6fffd;
+      }
+
+      .chat-bubble {
+        max-width: 86%;
+        padding: 9px 11px;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .chat-bubble.user {
+        justify-self: end;
+        background: var(--surface-soft);
+        color: var(--primary-dark);
+      }
+
+      .chat-action {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 7px;
+        background: var(--primary);
+        color: #fff;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .phone-frame {
+        max-width: 260px;
+        margin: 0 auto;
+        padding: 12px;
+        border: 1px solid #d9cbd7;
+        border-radius: 22px;
+        background: #2f3337;
+      }
+
+      .phone-screen {
+        min-height: 235px;
+        padding: 13px;
+        border-radius: 15px;
+        background: #fff;
+      }
+
+      .appointment-chip {
+        margin-bottom: 10px;
+        padding: 10px;
+        border-radius: 8px;
+        background: var(--surface-soft);
+        color: var(--primary-dark);
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .clinic-lane {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) 52px minmax(0, 0.8fr);
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      .clinic-row {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr) 86px;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .clinic-row span {
+        color: var(--primary-dark);
+      }
+
+      .clinic-row em {
+        justify-self: end;
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: var(--surface-mint);
+        color: var(--primary-dark);
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 900;
       }
 
       .question-list {
@@ -486,14 +634,13 @@
         .grid-2,
         .grid-3,
         .grid-4,
-        .fit-map,
-        .two-lanes {
+        .journey-row,
+        .clinic-lane {
           grid-template-columns: 1fr;
         }
 
-        .map-arrow {
-          transform: rotate(90deg);
-          min-height: 26px;
+        .scene-arrow {
+          min-height: 34px;
         }
 
         .flow {
@@ -651,57 +798,85 @@
 
       <section id="fit">
         <div class="eyebrow">Fit</div>
-        <h2>ClinicFlowがはまる場所を、既存導線の中に見える化する。</h2>
+        <h2>患者さんは、既存サイトのLINE入口からオンライン診療へ進む。</h2>
         <p>
-          既存ホームページやWeb予約を置き換えるのではなく、予約が入った後の「オンライン診療の準備」から「診療後の支払い確認」までを受け持ちます。
+          既存ホームページやWeb予約を置き換えるのではなく、オンライン診療を希望する患者さんだけがLINEから準備画面へ進みます。患者さんはスマホで予約日、カード登録、問診、入室ボタンを確認し、クリニック側は本日の業務画面で進捗を見ます。
         </p>
-        <div class="fit-map" aria-label="ClinicFlowが既存導線にはまる流れ">
-          <div class="map-box">
-            <span class="map-label">既存のまま活かす</span>
-            <h3>予約の入口</h3>
-            <ul class="list">
-              <li>公式ホームページ</li>
-              <li>既存Web予約</li>
-              <li>電話予約</li>
-              <li>既存LINEや紙QR</li>
-            </ul>
-          </div>
-          <div class="map-arrow" aria-hidden="true">→</div>
-          <div class="map-box core">
-            <span class="map-label">ClinicFlowで整える</span>
-            <h3>オンライン診療の準備画面</h3>
-            <div class="mini-steps">
-              <div class="mini-step">予約日時を表示</div>
-              <div class="mini-step">カード登録/支払い方法確認</div>
-              <div class="mini-step">問診回答</div>
-              <div class="mini-step">診療ルームへ入室</div>
-              <div class="mini-step">支払い状態/履歴を確認</div>
+        <div class="journey-scene" aria-label="既存サイトからLINEを経由してオンライン診療へ進む流れ">
+          <div class="journey-row">
+            <div class="scene-card">
+              <div class="browser-bar">
+                <div class="browser-dots"><span></span><span></span><span></span></div>
+                <span>クリニック公式サイト</span>
+              </div>
+              <span class="scene-kicker">既存サイト</span>
+              <h3>予約ボタンはそのまま</h3>
+              <p>通常のWeb予約は置き換えず、オンライン診療を希望する人だけ別入口へ案内します。</p>
+              <div class="site-buttons">
+                <div class="site-button muted">WEB予約</div>
+                <div class="site-button line">LINEでオンライン診療</div>
+                <div class="site-button muted">アクセス・診療時間</div>
+              </div>
+            </div>
+            <div class="scene-arrow"><strong>→</strong>LINEへ</div>
+            <div class="scene-card">
+              <div class="chat-header">
+                <span>LINE公式アカウント</span>
+                <span>友だち登録済み</span>
+              </div>
+              <div class="chat-body">
+                <div class="chat-bubble user">オンライン診療を使いたいです</div>
+                <div class="chat-bubble">予約日時と準備状況を確認できます</div>
+                <span class="chat-action">オンライン診療の準備へ</span>
+              </div>
+            </div>
+            <div class="scene-arrow"><strong>→</strong>準備画面へ</div>
+            <div class="scene-card">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <div class="phone-bar">
+                    <span>患者さん</span>
+                    <span>ClinicFlow</span>
+                  </div>
+                  <div class="appointment-chip">次回 5月28日 10:30</div>
+                  <div class="phone-steps">
+                    <div class="phone-step active">カード登録済み</div>
+                    <div class="phone-step">問診に回答</div>
+                    <div class="phone-step">診療ルームへ入室</div>
+                    <div class="phone-step">支払い履歴を確認</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="map-arrow" aria-hidden="true">→</div>
-          <div class="map-box">
-            <span class="map-label">必要な外部サービス</span>
-            <h3>置き換えずにつなぐ先</h3>
-            <ul class="list">
-              <li>外部ビデオURL</li>
-              <li>外部決済サービス</li>
-              <li>既存会計運用</li>
-              <li>必要時のLINE通知</li>
-            </ul>
+          <div class="clinic-lane">
+            <div class="scene-card">
+              <div class="clinic-header">
+                <span>クリニック側</span>
+                <span>本日の業務</span>
+              </div>
+              <h3>医院側は進捗だけを見る</h3>
+              <div class="clinic-rows">
+                <div class="clinic-row"><span>10:30</span><strong>山田 花子</strong><em>準備済み</em></div>
+                <div class="clinic-row"><span>11:00</span><strong>佐藤 一郎</strong><em>問診待ち</em></div>
+                <div class="clinic-row"><span>14:00</span><strong>鈴木 健太</strong><em>カード未登録</em></div>
+              </div>
+            </div>
+            <div class="scene-arrow"><strong>↔</strong>外部連携</div>
+            <div class="scene-card">
+              <span class="scene-kicker">置き換えずにつなぐ</span>
+              <h3>必要な外部サービス</h3>
+              <div class="service-stack">
+                <div class="service-pill active">外部ビデオURL</div>
+                <div class="service-pill active">外部決済サービス</div>
+                <div class="service-pill">既存Web予約</div>
+                <div class="service-pill">必要時のLINE通知</div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="two-lanes">
-          <div class="panel lane">
-            <h3>患者さん側</h3>
-            <p>LINEやホームページの「オンライン診療」ボタンから、予約日、カード登録、問診、入室ボタンを確認します。</p>
+          <div class="note">
+            LINEは入口と通知の役割にとどめ、医療情報やカード情報はLINE本文に載せません。必要性が見えた後に、リッチメニューや自動通知を追加します。
           </div>
-          <div class="panel lane clinic">
-            <h3>クリニック側</h3>
-            <p>「本日の業務」と「診療詳細」で、カード未登録、問診未回答、入室状況、支払い状態を確認します。</p>
-          </div>
-        </div>
-        <div class="note">
-          LINEは入口と通知の役割にとどめ、医療情報やカード情報はLINE本文に載せません。必要性が見えた後に、リッチメニューや自動通知を追加します。
         </div>
       </section>
 
