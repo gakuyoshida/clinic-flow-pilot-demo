@@ -12,6 +12,10 @@ const state = {
   selectedPrescriptionId: "RX-001",
   appointmentStatusFilter: "all",
   appointmentSearch: "",
+  demoPlan: "online",
+  videoRoomStatus: "患者待機中",
+  videoPatientJoined: true,
+  videoClinicJoined: false,
   toast: "",
 };
 
@@ -334,8 +338,8 @@ const data = {
     { id: "TRX-003", itemId: "INV-001", type: "stock_out", quantity: 2, actor: "受付スタッフ", memo: "前日発送分", createdAt: "2026-05-23 17:40" },
   ],
   payments: [
-    { appointmentId: "APT-001", patientId: "PAT-001", amount: 3300, status: "未請求", method: "手動入力", paidAt: "" },
-    { appointmentId: "APT-003", patientId: "PAT-003", amount: 5500, status: "決済待ち", method: "銀行振込", paidAt: "" },
+    { appointmentId: "APT-001", patientId: "PAT-001", amount: 3300, status: "未請求", method: "クレジットカード", methodStatus: "カード登録済み", paidAt: "" },
+    { appointmentId: "APT-003", patientId: "PAT-003", amount: 5500, status: "決済待ち", method: "銀行振込", methodStatus: "未登録", paidAt: "" },
   ],
   notifications: [
     { patientId: "PAT-001", title: "本日のオンライン診療", message: "10:30開始予定です。", read: false },
@@ -349,21 +353,24 @@ const data = {
 };
 
 const adminNav = [
-  { id: "dashboard", label: "ダッシュボード", icon: "D" },
-  { id: "inventory", label: "在庫一覧", icon: "I" },
-  { id: "patients", label: "患者一覧", icon: "P" },
-  { id: "appointments", label: "予約一覧", icon: "A" },
-  { id: "questionnaire", label: "問診回答", icon: "Q" },
+  { id: "dashboard", label: "本日の業務", icon: "D" },
   { id: "consultation", label: "診療詳細", icon: "M" },
-  { id: "prescriptions", label: "処方/発送", icon: "R" },
+  { id: "patients", label: "患者管理", icon: "P" },
+  { id: "appointments", label: "予約管理", icon: "A" },
+  { id: "questionnaire", label: "問診確認", icon: "Q" },
+  { id: "inventory", label: "在庫・発送", icon: "I", addon: "B" },
+  { id: "prescriptions", label: "処方/商品", icon: "R", addon: "B" },
+  { id: "followup", label: "LINEフォロー", icon: "F", addon: "C" },
+  { id: "insurance", label: "保険診療連携", icon: "A", addon: "A" },
+  { id: "settings", label: "診療設定", icon: "S" },
   { id: "audit", label: "監査ログ", icon: "L" },
 ];
 
 const patientNav = [
-  { id: "patientDashboard", label: "ダッシュボード", icon: "D" },
-  { id: "menus", label: "診療メニュー", icon: "M" },
-  { id: "booking", label: "予約", icon: "A" },
+  { id: "patientDashboard", label: "ホーム", icon: "H" },
   { id: "patientQuestionnaire", label: "問診", icon: "Q" },
+  { id: "patientRoom", label: "診療ルーム", icon: "V" },
+  { id: "patientOrders", label: "支払い", icon: "R" },
   { id: "mypage", label: "マイページ", icon: "P" },
 ];
 
@@ -375,16 +382,46 @@ const roleLabels = {
   patient: "patient",
 };
 
+const demoPlans = {
+  online: {
+    label: "オンライン診療MVP",
+    addons: [],
+    note: "既存HP、Web予約、LINE、決済を置き換えず、問診、診療ルーム、診療メモ、支払い状態から小さく始める。",
+  },
+  insurance: {
+    label: "保険診療",
+    addons: ["A"],
+    note: "A 保険診療連携を追加。電子処方箋や保険資格確認の接続余地を見る。",
+  },
+  free: {
+    label: "自由診療",
+    addons: ["B", "C"],
+    note: "B 在庫・物販・発送管理 + C LINEフォロー/再診促進。ClinicFlowの主力想定。",
+  },
+  full: {
+    label: "全部入り",
+    addons: ["A", "B", "C", "D"],
+    note: "A〜Dを同じ画面に載せたデモ。実契約では必要なものだけ有効化する。",
+  },
+};
+
 const statusColors = {
   予約済み: "blue",
   問診未回答: "amber",
   問診回答済み: "blue",
   診療待ち: "amber",
   診療中: "blue",
+  患者待機中: "amber",
+  接続前: "gray",
+  診療後: "green",
   医師確認中: "violet",
   処方確定: "green",
   決済待ち: "amber",
   発送待ち: "amber",
+  カード登録済み: "green",
+  登録済み: "green",
+  未登録: "red",
+  与信確認済み: "green",
   完了: "green",
   キャンセル: "gray",
   対面診療へ切替: "red",
@@ -464,6 +501,11 @@ function getPaymentByAppointment(id) {
   return data.payments.find((payment) => payment.appointmentId === id);
 }
 
+function paymentMethodStatus(payment) {
+  if (!payment) return "未登録";
+  return payment.methodStatus || (payment.method ? "登録済み" : "未登録");
+}
+
 function daysUntil(dateText) {
   const target = new Date(`${dateText}T00:00:00+09:00`);
   return Math.ceil((target.getTime() - fixedToday.getTime()) / 86400000);
@@ -476,10 +518,14 @@ function expiryBadge(item) {
   return badge("有効");
 }
 
+function stockStatusLabel(item) {
+  if (item.currentStock <= 0) return "在庫不足";
+  if (item.currentStock <= item.minimumStock) return "最低在庫以下";
+  return "有効";
+}
+
 function stockBadge(item) {
-  if (item.currentStock <= 0) return badge("在庫不足");
-  if (item.currentStock <= item.minimumStock) return badge("最低在庫以下");
-  return badge("有効");
+  return badge(stockStatusLabel(item));
 }
 
 function canEditInventory() {
@@ -496,6 +542,59 @@ function canMedicalAction() {
 
 function canShippingAction() {
   return ["super_admin", "clinic_admin", "staff"].includes(state.adminRole);
+}
+
+function activePlan() {
+  return demoPlans[state.demoPlan] || demoPlans.online;
+}
+
+function hasAddon(addon) {
+  return activePlan().addons.includes(addon);
+}
+
+function renderAddonBadge(addon, label) {
+  const active = hasAddon(addon);
+  return `<span class="addon-chip ${active ? "active" : ""}"><strong>${esc(addon)}</strong>${esc(label)}</span>`;
+}
+
+function renderPlanToggle() {
+  return `
+    <div class="plan-switcher" aria-label="表示プラン切り替え">
+      ${Object.entries(demoPlans)
+        .map(
+          ([id, plan]) => `
+            <button class="${state.demoPlan === id ? "active" : ""}" data-action="set-demo-plan" data-plan="${id}">
+              <span>${esc(plan.label)}</span>
+              <small>${plan.addons.length ? `${plan.addons.length}拡張` : "基本のみ"}</small>
+            </button>
+          `,
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function renderAddonPanel(addon, title, subtitle, body) {
+  const active = hasAddon(addon);
+  if (!active) return "";
+  return `
+    <section class="panel addon-panel ${active ? "enabled" : "locked"}">
+      <div class="panel-header">
+        <div>
+          <h2>${esc(title)}</h2>
+          <p>${esc(subtitle)}</p>
+        </div>
+        <span class="addon-state">${active ? "表示中" : "未契約では非表示"}</span>
+      </div>
+      <div class="panel-body">
+        ${active ? body : `<div class="locked-note">このパネルは共通画面に組み込まれています。現在のプランでは業務画面から外れ、契約後に同じ位置へ表示されます。</div>`}
+      </div>
+    </section>
+  `;
+}
+
+function visibleAdminNav() {
+  return adminNav.filter((item) => !item.addon || hasAddon(item.addon));
 }
 
 function nowLabel() {
@@ -525,9 +624,9 @@ function renderLogin() {
         <div class="brand-panel">
           <div class="brand-mark">CF</div>
           <p class="eyebrow">ClinicFlow MVP</p>
-          <h1>在庫とオンライン診療を一つの画面で追う</h1>
+          <h1>オンライン診療の前後を一つの流れで追う</h1>
           <p>
-            小規模クリニックの予約、問診、診療ステータス、処方、発送、在庫アラートをまとめて確認する検証用MVPです。
+            小規模クリニックの診療予定、問診、診療ルーム、医師メモ、支払い状態をまとめて確認する検証用MVPです。
           </p>
           <div class="alert-list">
             <div class="alert-row warn">
@@ -546,11 +645,11 @@ function renderLogin() {
           <p>管理側はログイン後に clinic_admin / doctor / staff / super_admin を切り替えられます。</p>
           <div class="login-list">
             <button class="login-option" data-action="login-admin">
-              <span><strong>管理者ログイン</strong><span>ダッシュボード、在庫、予約、診療、処方を確認</span></span>
+              <span><strong>管理者ログイン</strong><span>本日の業務、問診、診療詳細、支払い状態を確認</span></span>
               <span aria-hidden="true">+</span>
             </button>
             <button class="login-option" data-action="login-patient">
-              <span><strong>患者ログイン</strong><span>予約、問診、診療状況、発送状況を確認</span></span>
+              <span><strong>患者ログイン</strong><span>診療予定、問診、診療ルーム、支払い履歴を確認</span></span>
               <span aria-hidden="true">+</span>
             </button>
           </div>
@@ -561,6 +660,7 @@ function renderLogin() {
 }
 
 function renderAdminShell() {
+  const nav = visibleAdminNav();
   return `
     <div class="app-shell">
       <aside class="sidebar">
@@ -572,7 +672,7 @@ function renderAdminShell() {
           </div>
         </div>
         <nav class="nav-group" aria-label="管理メニュー">
-          ${adminNav
+          ${nav
             .map(
               (item) => `
                 <button class="nav-button ${state.adminView === item.id ? "active" : ""}" data-action="admin-view" data-view="${item.id}">
@@ -626,9 +726,14 @@ function renderAdminView() {
     questionnaire: renderQuestionnaire,
     consultation: renderConsultation,
     prescriptions: renderPrescriptions,
+    followup: renderFollowup,
+    insurance: renderInsuranceLink,
+    settings: renderClinicSettings,
     audit: renderAudit,
   };
-  return (views[state.adminView] || renderDashboard)();
+  const allowed = visibleAdminNav().some((item) => item.id === state.adminView);
+  const view = allowed ? state.adminView : "dashboard";
+  return (views[view] || renderDashboard)();
 }
 
 function renderViewTitle(title, subtitle, action = "") {
@@ -645,6 +750,8 @@ function renderViewTitle(title, subtitle, action = "") {
 }
 
 function renderDashboard() {
+  const hasInventoryShipping = hasAddon("B");
+  const hasFollowup = hasAddon("C");
   const todayAppointments = data.appointments.filter((appointment) => appointment.date === "2026-05-24");
   const pendingQuestionnaires = data.questionnaireResponses.filter((response) => response.status === "未確認" || response.status === "未回答");
   const waitingVisits = data.appointments.filter((appointment) => ["診療待ち", "診療中", "医師確認中"].includes(appointment.status));
@@ -652,16 +759,19 @@ function renderDashboard() {
   const stockAlerts = data.inventory.filter((item) => item.currentStock <= item.minimumStock);
   const expiryAlerts = data.inventory.filter((item) => daysUntil(item.expirationDate) <= 30);
   const unpaid = data.payments.filter((payment) => payment.status !== "決済済み");
+  const missingPaymentMethod = todayAppointments.filter((appointment) => paymentMethodStatus(getPaymentByAppointment(appointment.id)) !== "カード登録済み");
 
   return `
-    ${renderViewTitle("管理者ダッシュボード", "予約、問診、診療、在庫、発送を一画面で確認します。")}
+    ${renderViewTitle("本日の業務", `今日対応すべき予約、問診、診療${hasInventoryShipping ? "、在庫・発送" : ""}${hasFollowup ? "、LINEフォロー" : ""}を確認します。`)}
     <div class="kpi-grid">
       ${renderKpi("本日の予約", todayAppointments.length, "オンライン診療枠")}
       ${renderKpi("未対応問診", pendingQuestionnaires.length, "未回答を含む")}
+      ${renderKpi("カード未登録", missingPaymentMethod.length, "診療前に確認")}
       ${renderKpi("診療待ち", waitingVisits.length, "医師確認中まで")}
-      ${renderKpi("処方/発送待ち", shippingQueue.length, "手動ステータス管理")}
-      ${renderKpi("在庫アラート", stockAlerts.length, "最低在庫以下")}
-      ${renderKpi("期限注意", expiryAlerts.length, "30日以内/期限切れ")}
+      ${hasInventoryShipping ? renderKpi("処方/発送待ち", shippingQueue.length, "手動ステータス管理") : ""}
+      ${hasInventoryShipping ? renderKpi("在庫アラート", stockAlerts.length, "最低在庫以下") : ""}
+      ${hasInventoryShipping ? renderKpi("期限注意", expiryAlerts.length, "30日以内/期限切れ") : ""}
+      ${hasFollowup ? renderKpi("フォロー候補", data.patients.length, "診療後/到着確認") : ""}
       ${renderKpi("請求未完了", unpaid.length, "未請求/決済待ち")}
       ${renderKpi("監査ログ", data.auditLogs.length, "直近操作")}
     </div>
@@ -681,7 +791,7 @@ function renderDashboard() {
                   const doctor = getDoctor(appointment.doctorId);
                   const menu = getMenu(appointment.menuId);
                   return `
-                    <tr data-action="select-appointment" data-id="${appointment.id}">
+                    <tr data-action="open-consultation" data-id="${appointment.id}">
                       <td>${esc(appointment.startTime)}-${esc(appointment.endTime)}</td>
                       <td>${esc(patient?.name)}</td>
                       <td>${esc(doctor?.name)}</td>
@@ -704,6 +814,12 @@ function renderDashboard() {
         </div>
       </section>
     </div>
+    ${hasInventoryShipping ? renderDashboardInventoryHistory() : renderDashboardBaseFlow()}
+  `;
+}
+
+function renderDashboardInventoryHistory() {
+  return `
     <div class="panel single-grid" style="margin-top:14px;">
       <div class="panel-header"><h2>直近の在庫変動履歴</h2></div>
       <div class="table-wrap">
@@ -724,23 +840,40 @@ function renderDashboard() {
   `;
 }
 
+function renderDashboardBaseFlow() {
+  return `
+    <div class="panel single-grid" style="margin-top:14px;">
+      <div class="panel-header"><h2>本日の業務フロー</h2></div>
+      <div class="panel-body">
+        <div class="next-actions">
+          <button class="action-card" data-action="admin-view" data-view="questionnaire"><span>1</span><strong>問診確認</strong><small>診療前の回答を確認します。</small></button>
+          <button class="action-card" data-action="admin-view" data-view="consultation"><span>2</span><strong>診療詳細</strong><small>選択中の予約に紐づく診療作業台です。</small></button>
+          <button class="action-card" data-action="admin-view" data-view="appointments"><span>3</span><strong>予約管理</strong><small>日程やステータスを更新します。</small></button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderKpi(label, value, note) {
   return `<div class="kpi"><span>${esc(label)}</span><strong>${value}</strong><small>${esc(note)}</small></div>`;
 }
 
 function renderAlerts() {
   const alerts = [];
-  data.inventory.forEach((item) => {
-    const days = daysUntil(item.expirationDate);
-    if (item.currentStock <= item.minimumStock) {
-      alerts.push(`<div class="alert-row warn"><span class="alert-dot"></span><div><strong>${esc(item.name)}</strong><br><span class="muted">現在庫 ${item.currentStock}${esc(item.unit)} / 最低 ${item.minimumStock}${esc(item.unit)}</span></div></div>`);
-    }
-    if (days < 0) {
-      alerts.push(`<div class="alert-row high"><span class="alert-dot"></span><div><strong>${esc(item.name)}</strong><br><span class="muted">使用期限切れ: ${esc(item.expirationDate)}</span></div></div>`);
-    } else if (days <= 30) {
-      alerts.push(`<div class="alert-row warn"><span class="alert-dot"></span><div><strong>${esc(item.name)}</strong><br><span class="muted">期限まで ${days}日: ${esc(item.expirationDate)}</span></div></div>`);
-    }
-  });
+  if (hasAddon("B")) {
+    data.inventory.forEach((item) => {
+      const days = daysUntil(item.expirationDate);
+      if (item.currentStock <= item.minimumStock) {
+        alerts.push(`<div class="alert-row warn"><span class="alert-dot"></span><div><strong>${esc(item.name)}</strong><br><span class="muted">現在庫 ${item.currentStock}${esc(item.unit)} / 最低 ${item.minimumStock}${esc(item.unit)}</span></div></div>`);
+      }
+      if (days < 0) {
+        alerts.push(`<div class="alert-row high"><span class="alert-dot"></span><div><strong>${esc(item.name)}</strong><br><span class="muted">使用期限切れ: ${esc(item.expirationDate)}</span></div></div>`);
+      } else if (days <= 30) {
+        alerts.push(`<div class="alert-row warn"><span class="alert-dot"></span><div><strong>${esc(item.name)}</strong><br><span class="muted">期限まで ${days}日: ${esc(item.expirationDate)}</span></div></div>`);
+      }
+    });
+  }
   data.questionnaireResponses
     .filter((response) => response.status === "未確認" || response.status === "未回答")
     .forEach((response) => {
@@ -754,7 +887,7 @@ function renderInventory() {
   const selected = getInventory(state.selectedInventoryId) || data.inventory[0];
   const disabled = !canEditInventory() ? "disabled" : "";
   return `
-    ${renderViewTitle("在庫一覧", "薬剤、医療資材、サプリ、物販商品の状態を確認します。", `<button class="ghost-button" data-action="fake-export">CSV</button>`)}
+    ${renderViewTitle("在庫・発送", "薬剤、医療資材、サプリ、物販商品の在庫と発送前の確認を行います。", `<button class="ghost-button" data-action="fake-export">CSV</button>`)}
     <div class="panel-grid">
       <section class="panel">
         <div class="panel-header">
@@ -839,7 +972,7 @@ function renderPatients() {
   const selected = getPatient(state.selectedPatientId) || data.patients[0];
   const patientAppointments = data.appointments.filter((appointment) => appointment.patientId === selected.id);
   return `
-    ${renderViewTitle("患者一覧", "必要最小限の情報を一覧表示し、詳細で予約・問診・配送先を確認します。")}
+    ${renderViewTitle("患者管理", "必要最小限の情報を一覧表示し、詳細で予約・問診・配送先を確認します。")}
     <div class="panel-grid">
       <section class="panel">
         <div class="panel-header"><h2>患者</h2></div>
@@ -915,7 +1048,7 @@ function filteredAppointments() {
 function renderAppointments() {
   const selected = getAppointment(state.selectedAppointmentId) || data.appointments[0];
   return `
-    ${renderViewTitle("予約一覧", "医師別、日付別、ステータス別に確認する前段の一覧です。")}
+    ${renderViewTitle("予約管理", "医師別、日付別、ステータス別に診療前の予約を確認します。")}
     <div class="panel-grid">
       <section class="panel">
         <div class="panel-header"><h2>予約</h2></div>
@@ -978,18 +1111,19 @@ function renderAppointmentDetail(appointment) {
     ["ステータス", appointment.status],
     ["オンライン診療URL", appointment.videoUrl],
     ["問診", q?.status || "未作成"],
+    ["支払い方法", paymentMethodStatus(payment)],
     ["支払い", payment?.status || "未作成"],
     ["患者メッセージ", appointment.patientMessage],
     ["管理メモ", appointment.adminMemo],
   ];
   return `
     <div class="detail-list">
-      ${details.map(([key, value]) => `<div class="detail-item"><span>${esc(key)}</span><strong>${key === "ステータス" ? badge(value) : esc(value)}</strong></div>`).join("")}
+      ${details.map(([key, value]) => `<div class="detail-item"><span>${esc(key)}</span><strong>${["ステータス", "問診", "支払い方法", "支払い"].includes(key) ? badge(value) : esc(value)}</strong></div>`).join("")}
     </div>
     <div class="action-row">
       <button class="soft-button" data-action="admin-view" data-view="questionnaire">問診を見る</button>
-      <button class="soft-button" data-action="admin-view" data-view="consultation">診療へ</button>
-      <button class="soft-button" data-action="admin-view" data-view="prescriptions">処方/発送へ</button>
+      <button class="soft-button" data-action="admin-view" data-view="consultation">診療詳細へ</button>
+      ${hasAddon("B") ? `<button class="soft-button" data-action="admin-view" data-view="prescriptions">処方/発送へ</button>` : ""}
     </div>
   `;
 }
@@ -1056,28 +1190,318 @@ function renderQuestionnaireDetail(response) {
   `;
 }
 
+function renderPlanBanner() {
+  const addonBadges = [
+    ["A", "保険診療連携"],
+    ["B", "在庫/物販/発送"],
+    ["C", "LINEフォロー"],
+    ["D", "AI補助"],
+  ]
+    .filter(([addon]) => hasAddon(addon))
+    .map(([addon, label]) => renderAddonBadge(addon, label))
+    .join("");
+  return `
+    <section class="plan-banner">
+      <div class="plan-summary">
+        <span class="eyebrow">この医院で使う機能</span>
+        <h2>予約確認・問診・診療ルーム・支払い状態を一つの流れで確認</h2>
+        <p>既存のホームページ、Web予約、LINE、決済端末を置き換えず、オンライン診療の運用部分から小さく始めます。</p>
+      </div>
+      <div class="addon-strip" aria-label="有効な機能">
+        <span class="addon-chip active"><strong>Base</strong>オンライン診療</span>
+        ${addonBadges}
+      </div>
+    </section>
+  `;
+}
+
+function renderMetric(label, value) {
+  return `<div class="metric-card"><span>${esc(label)}</span><strong>${value}</strong></div>`;
+}
+
+function renderRoomChecklist(appointment, response, audience) {
+  const checks =
+    audience === "patient"
+      ? [
+          ["本人確認", "確認済み"],
+          ["オンライン診療同意", response ? "同意済み" : "未回答"],
+          ["問診", response?.status || "未回答"],
+          ["カメラ/マイク", state.videoPatientJoined ? "接続準備OK" : "接続前"],
+        ]
+      : [
+          ["予約", appointment.status],
+          ["患者入室", state.videoPatientJoined ? "患者待機中" : "接続前"],
+          ["問診確認", response?.status || "未回答"],
+          ["診療ルーム", state.videoClinicJoined ? "診療中" : state.videoRoomStatus],
+        ];
+  return `
+    <div class="room-checklist">
+      ${checks.map(([label, value]) => `<div class="check-row"><span>${esc(label)}</span><strong>${badge(value)}</strong></div>`).join("")}
+    </div>
+  `;
+}
+
+function renderVideoStage(audience, appointment, patient) {
+  const isClinic = audience === "clinic";
+  const mainName = isClinic ? patient?.name : getDoctor(appointment.doctorId)?.name;
+  const localName = isClinic ? getDoctor(appointment.doctorId)?.name : patient?.name;
+  const mainLabel = isClinic ? "患者側" : "クリニック側";
+  const localLabel = isClinic ? "クリニック側" : "患者側";
+  return `
+    <div class="video-stage">
+      <div class="video-main">
+        <span class="room-status">${badge(state.videoRoomStatus)}</span>
+        <div class="video-avatar">${esc((mainName || "CF").slice(0, 1))}</div>
+        <strong>${esc(mainName)}</strong>
+        <span>${esc(mainLabel)}のビデオ表示エリア</span>
+      </div>
+      <div class="video-tile local">
+        <span>${esc(localLabel)}</span>
+        <strong>${esc(localName)}</strong>
+      </div>
+      <div class="video-toolbar">
+        <button class="ghost-button" data-action="${isClinic ? "clinic-start-video" : "patient-enter-video"}">${isClinic ? "診療開始" : "入室する"}</button>
+        <button class="soft-button" data-action="toggle-video-demo">カメラ</button>
+        <button class="soft-button" data-action="toggle-video-demo">マイク</button>
+        <button class="danger-button" data-action="${isClinic ? "end-video-session" : "patient-leave-video"}">${isClinic ? "終了" : "退出"}</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderClinicVideoRoom(appointment, patient, response) {
+  const downstreamLabel = hasAddon("B") ? "処方/商品確定" : "支払い状態の確認";
+  return `
+    <div class="video-room clinic-room">
+      <div class="video-room-header">
+        <div>
+          <h3>クリニック側 診療ルーム</h3>
+          <p>医師はビデオ診療を見ながら、問診、診療メモ、${esc(downstreamLabel)}を同じ画面で操作します。</p>
+        </div>
+        <span class="addon-state">外部ビデオURL方式</span>
+      </div>
+      <div class="video-layout">
+        ${renderVideoStage("clinic", appointment, patient)}
+        <aside class="video-side">
+          ${renderRoomChecklist(appointment, response, "clinic")}
+          <div class="detail-list compact">
+            <div class="detail-item"><span>診療URL</span><strong>${esc(appointment.videoUrl)}</strong></div>
+            <div class="detail-item"><span>MVP範囲</span><strong>URL発行と入室状態の管理</strong></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  `;
+}
+
+function renderAppointmentContextCard(appointment, patient, response, consultation, payment) {
+  const doctor = getDoctor(appointment.doctorId);
+  const menu = getMenu(appointment.menuId);
+  return `
+    <section class="panel appointment-context">
+      <div class="panel-header">
+        <div>
+          <h2>選択中の予約</h2>
+          <p>この診療詳細は、予約IDに患者、問診、診療ルーム、診療メモ、支払い状態が紐づく作業台です。</p>
+        </div>
+        <span class="addon-state">${esc(appointment.id)}</span>
+      </div>
+      <div class="panel-body">
+        <div class="detail-list compact">
+          <div class="detail-item"><span>患者</span><strong>${esc(patient?.name)} / ${esc(patient?.kana || "")}</strong></div>
+          <div class="detail-item"><span>担当医</span><strong>${esc(doctor?.name)}</strong></div>
+          <div class="detail-item"><span>メニュー</span><strong>${esc(menu?.name)}</strong></div>
+          <div class="detail-item"><span>日時</span><strong>${esc(appointment.date)} ${esc(appointment.startTime)}-${esc(appointment.endTime)}</strong></div>
+          <div class="detail-item"><span>予約状態</span><strong>${badge(appointment.status)}</strong></div>
+          <div class="detail-item"><span>支払い方法</span><strong>${badge(paymentMethodStatus(payment))}</strong></div>
+          <div class="detail-item"><span>問診</span><strong>${badge(response?.status || "未回答")}</strong></div>
+          <div class="detail-item"><span>診療</span><strong>${badge(consultation?.status || "診療待ち")}</strong></div>
+          <div class="detail-item"><span>支払い</span><strong>${badge(payment?.status || "未請求")}</strong></div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderConsultationCore(appointment, patient, response, consultation) {
+  const doctor = getDoctor(appointment.doctorId);
+  const menu = getMenu(appointment.menuId);
+  const payment = getPaymentByAppointment(appointment.id);
+  return `
+    <section class="panel core-panel">
+      <div class="panel-header">
+        <div>
+          <h2>オンライン診療コア</h2>
+          <p>予約、問診、診療ルーム、診療メモ、支払い状態は全プラン共通です。</p>
+        </div>
+        <span class="addon-state">全プラン表示</span>
+      </div>
+      <div class="panel-body common-core">
+        <div class="metric-grid">
+          ${renderMetric("予約", badge(appointment.status))}
+          ${renderMetric("支払い方法", badge(paymentMethodStatus(payment)))}
+          ${renderMetric("問診", badge(response?.status || "未回答"))}
+          ${renderMetric("支払い", badge(payment?.status || "未請求"))}
+          ${renderMetric("診療", badge(consultation?.status || "診療待ち"))}
+        </div>
+
+        <div class="common-columns">
+          <div class="work-block">
+            <h3>診療対象</h3>
+            <div class="detail-list compact">
+              <div class="detail-item"><span>患者</span><strong>${esc(patient?.name)}</strong></div>
+              <div class="detail-item"><span>医師</span><strong>${esc(doctor?.name)}</strong></div>
+              <div class="detail-item"><span>メニュー</span><strong>${esc(menu?.name)} / ${esc(menu?.type)}</strong></div>
+              <div class="detail-item"><span>日時</span><strong>${esc(appointment.date)} ${esc(appointment.startTime)}-${esc(appointment.endTime)}</strong></div>
+              <div class="detail-item"><span>オンライン診療URL</span><strong>${esc(appointment.videoUrl)}</strong></div>
+              <div class="detail-item"><span>管理メモ</span><strong>${esc(appointment.adminMemo || "-")}</strong></div>
+            </div>
+            <div class="action-row">
+              <button class="soft-button" data-action="admin-view" data-view="appointments">予約一覧へ</button>
+              <button class="soft-button" data-action="admin-view" data-view="questionnaire">問診を見る</button>
+              ${hasAddon("B") ? `<button class="soft-button" data-action="admin-view" data-view="prescriptions">処方/発送へ</button>` : ""}
+            </div>
+          </div>
+
+          <div class="work-block">
+            <h3>患者基本情報</h3>
+            ${renderPatientDetail(patient)}
+          </div>
+        </div>
+
+        <div class="work-block">
+          ${renderClinicVideoRoom(appointment, patient, response)}
+        </div>
+
+        <div class="work-block">
+          <h3>診療入力</h3>
+          ${renderConsultationEditor(appointment, response, consultation)}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderAddonABody(appointment, patient, response) {
+  return `
+    <div class="addon-workflow">
+      <div class="metric-grid three">
+        ${renderMetric("保険資格確認", badge("未処理"))}
+        ${renderMetric("電子処方箋", badge("医師確認中"))}
+        ${renderMetric("診療情報提供書", "下書き")}
+      </div>
+      <div class="detail-list">
+        <div class="detail-item"><span>患者</span><strong>${esc(patient?.name)}</strong></div>
+        <div class="detail-item"><span>予約ID</span><strong>${esc(appointment.id)}</strong></div>
+        <div class="detail-item"><span>問診確認</span><strong>${badge(response?.status || "未回答")}</strong></div>
+        <div class="detail-item"><span>外部連携</span><strong>保険診療系の接続先を医院ごとに設定</strong></div>
+      </div>
+      <div class="workflow-note">本番では保険資格確認、電子処方箋、紹介状/診療情報提供書の出力先を医院単位で設定します。</div>
+    </div>
+  `;
+}
+
+function renderAddonBBody(rx, payment) {
+  if (!rx) {
+    return `<div class="empty">この予約には処方/商品候補がありません。</div>`;
+  }
+  const total = rx.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+  const rows = rx.items
+    .map((item) => {
+      const inventory = getInventory(item.inventoryItemId);
+      return `
+        <tr>
+          <td>${esc(inventory?.name)}</td>
+          <td>${esc(item.lotId)}</td>
+          <td>${esc(item.quantity)}${esc(inventory?.unit || "")}</td>
+          <td>${yen(item.unitPrice)}</td>
+          <td>${badge(item.stockReserved ? "在庫引当済み" : "未処理")}</td>
+          <td>${inventory ? stockBadge(inventory) : badge("未処理")}</td>
+        </tr>
+      `;
+    })
+    .join("");
+  return `
+    <div class="addon-workflow">
+      <div class="metric-grid three">
+        ${renderMetric("処方/商品", badge(rx.status))}
+        ${renderMetric("決済", badge(payment?.status || rx.paymentStatus || "未請求"))}
+        ${renderMetric("発送ステータス", badge(rx.shippingStatus))}
+      </div>
+      <div class="table-wrap compact-table">
+        <table>
+          <thead><tr><th>品目</th><th>ロット</th><th>数量</th><th>単価</th><th>引当</th><th>在庫</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="detail-list">
+        <div class="detail-item"><span>合計</span><strong>${yen(total)}</strong></div>
+        <div class="detail-item"><span>配送方法</span><strong>${esc(rx.deliveryMethod)}</strong></div>
+        <div class="detail-item"><span>追跡番号</span><strong>${esc(rx.trackingNumber || "-")}</strong></div>
+        <div class="detail-item"><span>決済手数料</span><strong>ClinicFlow月額とは別建て</strong></div>
+        <div class="detail-item"><span>発送範囲</span><strong>ステータス管理と追跡番号の手入力まで</strong></div>
+        <div class="detail-item"><span>配送会社連携</span><strong>送り状CSV/APIは将来拡張</strong></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAddonCBody(patient, consultation, rx) {
+  const messages = [
+    `${patient?.name || "患者"}さんへ診療後フォローを送信`,
+    rx?.shippingStatus === "発送済み" ? "到着確認の連絡を3日後に予約" : "発送完了後の到着確認を自動候補化",
+    consultation?.nextMemo || "次回予約提案メモを作成",
+  ];
+  return `
+    <div class="addon-workflow">
+      <div class="detail-list">
+        <div class="detail-item"><span>次回提案</span><strong>${esc(consultation?.nextMemo || "未設定")}</strong></div>
+        <div class="detail-item"><span>患者メモ</span><strong>${esc(patient?.memo || "-")}</strong></div>
+        <div class="detail-item"><span>LINE/メール</span><strong>送信候補を下書き</strong></div>
+        <div class="detail-item"><span>休眠防止</span><strong>最終診療日から自動抽出</strong></div>
+      </div>
+      <div class="task-list">
+        ${messages.map((message) => `<div class="task-row"><span></span><strong>${esc(message)}</strong></div>`).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderAddonDBody(response, consultation, rx) {
+  const answers = response?.answers?.map((answer) => `${answer.question}: ${answer.answer}`).join(" / ") || "問診回答なし";
+  return `
+    <div class="addon-workflow">
+      <div class="ai-box">
+        <span class="eyebrow">AI補助ドラフト</span>
+        <p>問診要約: ${esc(answers)}</p>
+        <p>診療メモ候補: ${esc(consultation?.doctorNote || "医師入力待ち")}</p>
+        <p>処方/商品確認: ${esc(rx?.status || "候補なし")}。最終判断と患者説明は医師が行います。</p>
+      </div>
+      <div class="workflow-note">AIは文章整理と確認漏れ検知に限定します。診断、処方判断、緊急度判定は行いません。</div>
+    </div>
+  `;
+}
+
 function renderConsultation() {
   const selected = getAppointment(state.selectedAppointmentId) || data.appointments[0];
   const patient = getPatient(selected.patientId);
   const q = getQuestionnaireByAppointment(selected.id);
   const consultation = getConsultationByAppointment(selected.id);
+  const rx = getPrescriptionByAppointment(selected.id);
+  const payment = getPaymentByAppointment(selected.id);
+  const addonPanels = [
+    renderAddonPanel("A", "A 保険診療連携", "保険資格確認、電子処方箋、診療情報提供書などの連携領域。", renderAddonABody(selected, patient, q)),
+    renderAddonPanel("B", "B 在庫・物販・発送管理", "処方/商品、ロット、在庫引当、決済、発送ステータスを診療と一体管理。", renderAddonBBody(rx, payment)),
+    renderAddonPanel("C", "C LINEフォロー/再診促進", "診療後フォロー、次回提案、休眠防止をLINE/メール文面として管理。", renderAddonCBody(patient, consultation, rx)),
+    renderAddonPanel("D", "D AI補助", "文章整理、確認漏れ検知、下書き生成に限定した補助機能。", renderAddonDBody(q, consultation, rx)),
+  ].join("");
   return `
-    ${renderViewTitle("診療詳細", "診療メモ、診療結果、処方候補、対面診療切替を医師が手動で管理します。")}
-    <div class="panel-grid">
-      <section class="panel">
-        <div class="panel-header"><h2>診療対象</h2></div>
-        <div class="panel-body">
-          ${renderAppointmentDetail(selected)}
-          <h3>患者基本情報</h3>
-          ${renderPatientDetail(patient)}
-        </div>
-      </section>
-      <section class="panel">
-        <div class="panel-header"><h2>診療メモ</h2></div>
-        <div class="panel-body">
-          ${renderConsultationEditor(selected, q, consultation)}
-        </div>
-      </section>
+    ${renderViewTitle("診療詳細", "本日の業務で選択した予約に紐づく、問診、診療ルーム、診療メモ、支払い状態を確認します。")}
+    ${renderAppointmentContextCard(selected, patient, q, consultation, payment)}
+    ${renderPlanBanner()}
+    <div class="single-grid">
+      ${renderConsultationCore(selected, patient, q, consultation)}
+      ${addonPanels ? `<div class="addon-grid">${addonPanels}</div>` : ""}
     </div>
   `;
 }
@@ -1212,6 +1636,136 @@ function renderPrescriptionDetail(rx) {
   `;
 }
 
+function renderFollowup() {
+  const targets = data.patients.map((patient) => {
+    const appointment = data.appointments.find((item) => item.patientId === patient.id);
+    const rx = appointment ? getPrescriptionByAppointment(appointment.id) : null;
+    const consultation = appointment ? getConsultationByAppointment(appointment.id) : null;
+    return { patient, appointment, rx, consultation };
+  });
+  return `
+    ${renderViewTitle("LINEフォロー", "診療後フォロー、到着確認、再診案内の候補を管理します。")}
+    <div class="panel-grid">
+      <section class="panel">
+        <div class="panel-header"><h2>フォロー候補</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>患者</th><th>きっかけ</th><th>次アクション</th><th>状態</th></tr></thead>
+            <tbody>
+              ${targets
+                .map(
+                  ({ patient, rx, consultation }) => `
+                    <tr>
+                      <td>${esc(patient.name)}</td>
+                      <td>${esc(rx?.shippingStatus === "発送待ち" ? "発送前" : "診療後")}</td>
+                      <td>${esc(consultation?.nextMemo || "診療後フォロー")}</td>
+                      <td>${badge(rx?.shippingStatus === "発送済み" ? "完了" : "未処理")}</td>
+                    </tr>
+                  `,
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2>送信テンプレート</h2></div>
+        <div class="panel-body">
+          <div class="detail-list">
+            <div class="detail-item"><span>診療後</span><strong>本日はオンライン診療ありがとうございました。</strong></div>
+            <div class="detail-item"><span>発送前</span><strong>決済確認後に発送準備へ進みます。</strong></div>
+            <div class="detail-item"><span>到着確認</span><strong>商品到着後、気になる点があればご連絡ください。</strong></div>
+            <div class="detail-item"><span>再診</span><strong>経過確認の予約をご希望の場合はこちらからお進みください。</strong></div>
+          </div>
+          <div class="workflow-note" style="margin-top:12px;">初期MVPではLINE/メール文面の候補管理まで。実送信連携は導入医院の運用に合わせて接続します。</div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderInsuranceLink() {
+  return `
+    ${renderViewTitle("保険診療連携", "保険資格確認、電子処方箋、診療情報提供書などの接続余地を整理します。")}
+    <section class="panel">
+      <div class="panel-header"><h2>連携ステータス</h2></div>
+      <div class="panel-body">
+        <div class="detail-list">
+          <div class="detail-item"><span>保険資格確認</span><strong>${badge("未処理")}</strong></div>
+          <div class="detail-item"><span>電子処方箋</span><strong>${badge("医師確認中")}</strong></div>
+          <div class="detail-item"><span>診療情報提供書</span><strong>下書き</strong></div>
+          <div class="detail-item"><span>注意</span><strong>制度確認後に実連携範囲を確定</strong></div>
+        </div>
+        <div class="workflow-note" style="margin-top:12px;">保健所ではなく、保険資格確認の領域です。初期デモでは実接続せず、連携対象と業務導線を見せます。</div>
+      </div>
+    </section>
+  `;
+}
+
+function renderClinicSettings() {
+  const questionnaireTemplate = hasAddon("B") ? "希望商品、配送先、支払い案内" : "相談内容、症状詳細、支払い案内";
+  const postVisitNotice = hasAddon("B") ? "支払い、発送/受け取り、再診案内" : "支払い履歴、次回案内";
+  return `
+    ${renderViewTitle("診療設定", "患者側に出す診療メニュー、問診テンプレート、通知文面、デモ表示構成を管理します。")}
+    <div class="panel-grid">
+      <section class="panel">
+        <div class="panel-header"><h2>診療メニュー設定</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>メニュー</th><th>区分</th><th>所要時間</th><th>患者側表示</th></tr></thead>
+            <tbody>
+              ${data.menus
+                .map((menu) => `<tr><td>${esc(menu.name)}</td><td>${esc(menu.type)}</td><td>${menu.duration}分</td><td>${badge("有効")}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2>問診テンプレート</h2></div>
+        <div class="panel-body">
+          <div class="detail-list">
+            <div class="detail-item"><span>共通</span><strong>症状、既往歴、服薬、アレルギー、同意</strong></div>
+            <div class="detail-item"><span>オンライン診療</span><strong>${esc(questionnaireTemplate)}</strong></div>
+            <div class="detail-item"><span>医師確認</span><strong>問診回答は診療前情報。診療完了扱いにしない</strong></div>
+            <div class="detail-item"><span>再回答</span><strong>医院側から依頼された時だけ患者が編集可能</strong></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2>通知/フォロー設定</h2></div>
+        <div class="panel-body">
+          <div class="detail-list">
+            <div class="detail-item"><span>診療前</span><strong>予約確認、問診未回答、入室案内</strong></div>
+            <div class="detail-item"><span>診療後</span><strong>${esc(postVisitNotice)}</strong></div>
+            <div class="detail-item"><span>送信手段</span><strong>初期はメール/手動。LINE連携はアドオンC</strong></div>
+            <div class="detail-item"><span>配信停止</span><strong>実運用では患者同意と停止導線が必須</strong></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2>既存HPからの接続</h2></div>
+        <div class="panel-body">
+          <div class="detail-list">
+            <div class="detail-item"><span>オンライン診療URL</span><strong>clinicflow.example/aoba/online</strong></div>
+            <div class="detail-item"><span>HP設置用リンク</span><strong>既存のWEB予約を置き換えず、オンライン診療枠だけ接続</strong></div>
+            <div class="detail-item"><span>LINE用リンク</span><strong>問診/診療ルームへ誘導。医療情報本文は載せない</strong></div>
+            <div class="detail-item"><span>QRコード想定</span><strong>院内掲示、紙案内、診察券同封で利用</strong></div>
+          </div>
+          <div class="workflow-note" style="margin-top:12px;">初回提案では既存HP、Web予約、LINE、stera決済を置き換えません。必要になった場合だけ、予約後の問診・診療ルーム・支払い履歴へ接続します。</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2>内部確認用 表示構成</h2></div>
+        <div class="panel-body">
+          ${renderPlanToggle()}
+          <div class="workflow-note" style="margin-top:12px;">医院デモ時はこの切替を説明せず、この医院で使う画面として見せます。左メニューも有効な機能に合わせて変わります。</div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
 function renderAudit() {
   return `
     ${renderViewTitle("監査ログ", "誰が、いつ、どのデータを操作したかを記録します。")}
@@ -1244,7 +1798,7 @@ function renderPatientShell() {
               <span>${esc(patient.name)}さん</span>
             </div>
           </div>
-          <button class="ghost-button" data-action="logout">ログアウト</button>
+          <button class="logout-link" data-action="logout">ログアウト</button>
         </header>
         <nav class="patient-nav" aria-label="患者メニュー">
           ${patientNav
@@ -1266,9 +1820,11 @@ function renderPatientShell() {
 function renderPatientView(patient) {
   const views = {
     patientDashboard: () => renderPatientDashboard(patient),
+    patientRoom: () => renderPatientRoom(patient),
     menus: () => renderPatientMenus(patient),
     booking: () => renderPatientBooking(patient),
     patientQuestionnaire: () => renderPatientQuestionnaire(patient),
+    patientOrders: () => renderPatientOrders(patient),
     mypage: () => renderPatientMypage(patient),
   };
   return (views[state.patientView] || views.patientDashboard)();
@@ -1280,16 +1836,55 @@ function renderPatientDashboard(patient) {
   const response = getQuestionnaireByAppointment(next.id);
   const rx = getPrescriptionByAppointment(next.id);
   const payment = getPaymentByAppointment(next.id);
+  const needsQuestionnaire = !response || response.status === "未回答";
+  const needsPaymentMethod = paymentMethodStatus(payment) !== "カード登録済み";
   return `
-    ${renderViewTitle("患者ダッシュボード", "次回予約、問診、支払い、発送/受け取り状況を確認します。")}
+    ${renderViewTitle("ホーム", "次に必要な手続きだけを確認します。問診回答だけでは診療完了にはなりません。")}
+    <section class="panel action-panel">
+      <div class="panel-header">
+        <div>
+          <h2>次にやること</h2>
+          <p>診療予定に紐づいた支払い方法、問診、診療ルーム、支払い状態を順番に表示します。</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="next-actions">
+          <button class="action-card" data-action="patient-view" data-view="patientDashboard">
+            <span>1</span>
+            <strong>診療予定を確認</strong>
+            <small>予約日時、担当医、現在の状態を確認します。</small>
+          </button>
+          <button class="action-card ${needsPaymentMethod ? "urgent" : ""}" data-action="patient-view" data-view="patientOrders">
+            <span>2</span>
+            <strong>カード登録/確認</strong>
+            <small>診療前に支払い方法だけ登録。請求は診療後に確定します。</small>
+          </button>
+          <button class="action-card ${needsQuestionnaire ? "urgent" : ""}" data-action="patient-view" data-view="patientQuestionnaire">
+            <span>3</span>
+            <strong>問診に回答</strong>
+            <small>診療前の情報入力。回答しても診療完了ではありません。</small>
+          </button>
+          <button class="action-card" data-action="patient-view" data-view="patientRoom">
+            <span>4</span>
+            <strong>診療ルームへ入室</strong>
+            <small>予約時間になったらオンライン診療に入ります。</small>
+          </button>
+          <button class="action-card" data-action="patient-view" data-view="patientOrders">
+            <span>5</span>
+            <strong>支払い履歴を確認</strong>
+            <small>診療後に必要な場合だけ表示されます。</small>
+          </button>
+        </div>
+      </div>
+    </section>
     <div class="patient-grid">
       <section class="panel">
-        <div class="panel-header"><h2>次回予約</h2></div>
+        <div class="panel-header"><h2>診療予定</h2></div>
         <div class="panel-body">
           ${renderPatientAppointmentDetail(next)}
           <div class="action-row">
-            <button class="primary-button" data-action="patient-view" data-view="patientQuestionnaire">問診を確認</button>
-            <button class="soft-button" data-action="patient-view" data-view="booking">予約する</button>
+            <button class="primary-button" data-action="patient-view" data-view="patientRoom">診療ルームへ</button>
+            <button class="soft-button" data-action="patient-view" data-view="patientQuestionnaire">問診を確認</button>
           </div>
         </div>
       </section>
@@ -1297,10 +1892,11 @@ function renderPatientDashboard(patient) {
         <div class="panel-header"><h2>ステータス</h2></div>
         <div class="panel-body">
           <div class="timeline">
+            <div class="timeline-row"><time>支払い方法</time><div>${badge(paymentMethodStatus(payment))}</div></div>
             <div class="timeline-row"><time>問診</time><div>${badge(response?.status || "未回答")}</div></div>
             <div class="timeline-row"><time>診療</time><div>${badge(next.status)}</div></div>
             <div class="timeline-row"><time>支払い</time><div>${badge(payment?.status || "未請求")}</div></div>
-            <div class="timeline-row"><time>発送/受け取り</time><div>${badge(rx?.shippingStatus || "未処理")}</div></div>
+            ${hasAddon("B") ? `<div class="timeline-row"><time>発送/受け取り</time><div>${badge(rx?.shippingStatus || "未処理")}</div></div>` : `<div class="timeline-row"><time>診療後案内</time><div>${badge(payment?.status || "未請求")}</div></div>`}
           </div>
           <h3>お知らせ</h3>
           <div class="alert-list">
@@ -1315,6 +1911,141 @@ function renderPatientDashboard(patient) {
   `;
 }
 
+function renderPatientRoom(patient) {
+  const appointments = data.appointments.filter((appointment) => appointment.patientId === patient.id);
+  const appointment = appointments[0];
+  const response = getQuestionnaireByAppointment(appointment.id);
+  const doctor = getDoctor(appointment.doctorId);
+  const menu = getMenu(appointment.menuId);
+  return `
+    ${renderViewTitle("診療ルーム", "予約時間になったら、ここからオンライン診療に入室します。")}
+    <div class="patient-grid room-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>患者側 診療ルーム</h2>
+            <p>${esc(menu?.name)} / ${esc(appointment.date)} ${esc(appointment.startTime)}-${esc(appointment.endTime)}</p>
+          </div>
+          ${badge(state.videoRoomStatus)}
+        </div>
+        <div class="panel-body">
+          <div class="video-layout patient-video-layout">
+            ${renderVideoStage("patient", appointment, patient)}
+            <aside class="video-side">
+              ${renderRoomChecklist(appointment, response, "patient")}
+              <div class="workflow-note">ビデオ通話は別サービスで開きます。診療後はこのアプリで支払い履歴を確認できます。</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2>診療前確認</h2></div>
+        <div class="panel-body">
+          <div class="detail-list">
+            <div class="detail-item"><span>担当医</span><strong>${esc(doctor?.name)}</strong></div>
+            <div class="detail-item"><span>問診</span><strong>${badge(response?.status || "未回答")}</strong></div>
+            <div class="detail-item"><span>診療URL</span><strong>${esc(appointment.videoUrl)}</strong></div>
+            <div class="detail-item"><span>注意</span><strong>通信不良時はクリニックから連絡</strong></div>
+          </div>
+          <div class="action-row">
+            <button class="soft-button" data-action="patient-view" data-view="patientQuestionnaire">問診を確認</button>
+            <button class="ghost-button" data-action="patient-view" data-view="patientDashboard">戻る</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderPatientOrders(patient) {
+  const appointments = data.appointments.filter((appointment) => appointment.patientId === patient.id);
+  const appointment = appointments[0];
+  const rx = getPrescriptionByAppointment(appointment.id);
+  const payment = getPaymentByAppointment(appointment.id);
+  const paymentHistory = data.payments.filter((item) => item.patientId === patient.id);
+  const showReceiving = hasAddon("B");
+  const methodStatus = paymentMethodStatus(payment);
+  const rows = showReceiving
+    ? (rx?.items || [])
+        .map((item) => {
+          const inventory = getInventory(item.inventoryItemId);
+          return `
+            <tr>
+              <td>${esc(inventory?.name)}</td>
+              <td>${esc(item.quantity)}${esc(inventory?.unit || "")}</td>
+              <td>${yen(item.unitPrice)}</td>
+              <td>${badge(item.stockReserved ? "在庫引当済み" : "未処理")}</td>
+            </tr>
+          `;
+        })
+        .join("")
+    : "";
+  return `
+    ${renderViewTitle("支払い方法・履歴", "診療前はカード登録、診療後は確定した支払い状態と履歴を確認します。")}
+    <div class="patient-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>支払い方法</h2>
+            <p>診療前に登録だけ行い、請求金額は医師の診療後に確定します。</p>
+          </div>
+          ${badge(methodStatus)}
+        </div>
+        <div class="panel-body">
+          <div class="detail-list">
+            <div class="detail-item"><span>登録状態</span><strong>${badge(methodStatus)}</strong></div>
+            <div class="detail-item"><span>方法</span><strong>${esc(payment?.method || "未登録")}</strong></div>
+            <div class="detail-item"><span>請求タイミング</span><strong>診療後に確定</strong></div>
+            <div class="detail-item"><span>事前請求</span><strong>なし</strong></div>
+          </div>
+          <div class="workflow-note" style="margin-top:12px;">カード登録は未回収防止のための確認です。問診回答やカード登録だけで診療完了、購入確定、請求確定にはなりません。</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>${showReceiving ? "支払いと受け取り状況" : "支払い状況"}</h2>
+            <p>医師の診療後に確定した内容だけがここに表示されます。</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="detail-list">
+            <div class="detail-item"><span>支払い</span><strong>${badge(payment?.status || "未請求")}</strong></div>
+            <div class="detail-item"><span>支払い方法</span><strong>${esc(payment?.method || "未確定")}</strong></div>
+            <div class="detail-item"><span>金額</span><strong>${payment ? yen(payment.amount) : "-"}</strong></div>
+            <div class="detail-item"><span>支払い日時</span><strong>${esc(payment?.paidAt || "-")}</strong></div>
+            ${showReceiving ? `<div class="detail-item"><span>受け取り方法</span><strong>${esc(rx?.deliveryMethod || "未確定")}</strong></div>` : ""}
+            ${showReceiving ? `<div class="detail-item"><span>発送/受け取り</span><strong>${badge(rx?.shippingStatus || "未処理")}</strong></div>` : ""}
+            ${showReceiving ? `<div class="detail-item"><span>追跡番号</span><strong>${esc(rx?.trackingNumber || "-")}</strong></div>` : ""}
+          </div>
+          <div class="workflow-note" style="margin-top:12px;">問診の回答だけでは診療完了にも支払い確定にもなりません。医師またはクリニックが診療後に確定した内容だけを案内します。</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2>履歴</h2></div>
+        <div class="panel-body">
+          <div class="timeline">
+            ${paymentHistory
+              .map((item) => {
+                const linkedAppointment = getAppointment(item.appointmentId);
+                return `<div class="timeline-row"><time>${esc(linkedAppointment?.date || "-")}</time><div><strong>${yen(item.amount)}</strong><br>${badge(item.status)} <span class="muted">${esc(item.method)}</span></div></div>`;
+              })
+              .join("") || `<div class="empty">支払い履歴はまだありません。</div>`}
+          </div>
+        </div>
+      </section>
+      ${showReceiving ? `<section class="panel">
+        <div class="panel-header"><h2>確定内容</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>品目</th><th>数量</th><th>単価</th><th>状態</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="4" class="empty">診療後に確定した内容が表示されます。</td></tr>`}</tbody>
+          </table>
+        </div>
+      </section>` : ""}
+    </div>
+  `;
+}
 
 function renderPatientAppointmentDetail(appointment) {
   const doctor = getDoctor(appointment.doctorId);
@@ -1328,14 +2059,15 @@ function renderPatientAppointmentDetail(appointment) {
     ["担当医", doctor?.name],
     ["診療ステータス", appointment.status],
     ["オンライン診療URL", appointment.videoUrl],
+    ["支払い方法", paymentMethodStatus(payment)],
     ["問診", response?.status || "未回答"],
     ["支払い", payment?.status || "未請求"],
-    ["発送/受け取り", rx?.shippingStatus || "未処理"],
+    ...(hasAddon("B") ? [["発送/受け取り", rx?.shippingStatus || "未処理"]] : []),
     ["クリニックからの連絡", appointment.patientMessage],
   ];
   return `
     <div class="detail-list">
-      ${details.map(([key, value]) => `<div class="detail-item"><span>${esc(key)}</span><strong>${["診療ステータス", "問診", "支払い", "発送/受け取り"].includes(key) ? badge(value) : esc(value)}</strong></div>`).join("")}
+      ${details.map(([key, value]) => `<div class="detail-item"><span>${esc(key)}</span><strong>${["診療ステータス", "支払い方法", "問診", "支払い", "発送/受け取り"].includes(key) ? badge(value) : esc(value)}</strong></div>`).join("")}
     </div>
   `;
 }
@@ -1410,12 +2142,15 @@ function renderPatientBooking() {
 function renderPatientQuestionnaire(patient) {
   const appointment = data.appointments.find((item) => item.patientId === patient.id);
   const response = getQuestionnaireByAppointment(appointment.id);
+  const payment = getPaymentByAppointment(appointment.id);
+  const methodStatus = paymentMethodStatus(payment);
   const isSubmitted = response?.status !== "未回答";
   return `
     ${renderViewTitle("問診回答画面", "予約に紐づく問診フォームです。送信後は再回答依頼がある場合のみ編集できます。")}
     <section class="panel">
       <div class="panel-header"><h2>${esc(getMenu(appointment.menuId)?.name)} の問診</h2>${badge(response?.status || "未回答")}</div>
       <div class="panel-body">
+        <div class="workflow-note" style="margin-bottom:12px;">問診前に支払い方法を確認します。現在の登録状態: ${badge(methodStatus)}。請求は診療後に確定します。</div>
         <form class="form-grid" data-form="patient-questionnaire">
           <div class="field full">
             <label>現在の症状・相談内容</label>
@@ -1503,6 +2238,39 @@ function handleClick(event) {
     state.adminRole = target.dataset.role;
     setToast(`${roleLabels[state.adminRole]} 権限で表示しています。`);
   }
+  if (action === "set-demo-plan") {
+    state.demoPlan = target.dataset.plan;
+    setToast(`${activePlan().label}の画面構成に切り替えました。`);
+  }
+  if (action === "patient-enter-video") {
+    state.videoPatientJoined = true;
+    state.videoRoomStatus = state.videoClinicJoined ? "診療中" : "患者待機中";
+    setToast("患者側が診療ルームに入室しました。");
+  }
+  if (action === "patient-leave-video") {
+    state.videoPatientJoined = false;
+    state.videoRoomStatus = state.videoClinicJoined ? "診療中" : "接続前";
+    setToast("患者側が診療ルームから退出しました。");
+  }
+  if (action === "clinic-start-video") {
+    const appointment = getAppointment(state.selectedAppointmentId) || data.appointments[0];
+    state.videoClinicJoined = true;
+    state.videoRoomStatus = "診療中";
+    appointment.status = "診療中";
+    addAudit("編集", "Appointments", appointment.id, "ビデオ診療を開始");
+    setToast("クリニック側でビデオ診療を開始しました。");
+  }
+  if (action === "toggle-video-demo") {
+    setToast("カメラ/マイクの実制御は外部ビデオサービス側で行います。");
+  }
+  if (action === "end-video-session") {
+    const appointment = getAppointment(state.selectedAppointmentId) || data.appointments[0];
+    state.videoClinicJoined = false;
+    state.videoRoomStatus = "診療後";
+    appointment.status = "医師確認中";
+    addAudit("編集", "Appointments", appointment.id, "ビデオ診療を終了");
+    setToast("ビデオ診療を終了し、医師確認中にしました。");
+  }
   if (action === "select-inventory") {
     state.selectedInventoryId = id;
   }
@@ -1514,6 +2282,12 @@ function handleClick(event) {
     const rx = getPrescriptionByAppointment(id);
     if (rx) state.selectedPrescriptionId = rx.id;
     if (state.adminView === "dashboard") state.adminView = "appointments";
+  }
+  if (action === "open-consultation") {
+    state.selectedAppointmentId = id;
+    const rx = getPrescriptionByAppointment(id);
+    if (rx) state.selectedPrescriptionId = rx.id;
+    state.adminView = "consultation";
   }
   if (action === "select-prescription") {
     state.selectedPrescriptionId = id;
@@ -1848,4 +2622,3 @@ document.addEventListener("input", handleInput);
 document.addEventListener("submit", handleSubmit);
 
 render();
-
