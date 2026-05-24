@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClinicFlow 概要資料</title>
+    <style>
+      :root {
+        --bg: #fbfaf8;
+        --surface: #ffffff;
+        --surface-soft: #f7f3f8;
+        --surface-mint: #e2fcf9;
+        --line: #e6dce5;
+        --text: #343a40;
+        --muted: #735147;
+        --primary: #b966a1;
+        --primary-dark: #8f4d7b;
+        --accent: #29b8ca;
+        --green: #4f8f2f;
+        --amber: #b87516;
+        --red: #ec5870;
+        --violet: #5864db;
+        --shadow: 0 18px 46px rgba(115, 81, 71, 0.11);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Hiragino Sans", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
+        font-size: 15px;
+        line-height: 1.68;
+        letter-spacing: 0;
+      }
+
+      main {
+        width: min(1180px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      section {
+        padding: 52px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 18px;
+        font-size: 44px;
+        line-height: 1.18;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        margin-bottom: 20px;
+        font-size: 28px;
+        line-height: 1.35;
+        letter-spacing: 0;
+      }
+
+      h3 {
+        margin-bottom: 8px;
+        font-size: 17px;
+        line-height: 1.45;
+        letter-spacing: 0;
+      }
+
+      p {
+        color: var(--muted);
+      }
+
+      .hero {
+        min-height: 82vh;
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr);
+        gap: 32px;
+        align-items: center;
+        padding-top: 44px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        color: var(--primary-dark);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 30px;
+        height: 2px;
+        background: var(--primary);
+      }
+
+      .lead {
+        max-width: 720px;
+        font-size: 18px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        padding: 6px 12px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .pill.primary {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .mock {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .mock-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface-soft);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 13px;
+      }
+
+      .mock-body {
+        display: grid;
+        grid-template-columns: 146px minmax(0, 1fr);
+        min-height: 430px;
+      }
+
+      .mock-nav {
+        padding: 14px;
+        border-right: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .nav-line {
+        height: 30px;
+        margin-bottom: 8px;
+        border-radius: 7px;
+        background: var(--surface-soft);
+      }
+
+      .nav-line.active {
+        background: var(--primary);
+      }
+
+      .mock-content {
+        padding: 16px;
+        background: var(--bg);
+      }
+
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .mini-panel {
+        min-height: 86px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .mini-panel span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .mini-panel strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 24px;
+      }
+
+      .rows {
+        display: grid;
+        gap: 8px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr 0.8fr 90px;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .bar {
+        height: 10px;
+        border-radius: 99px;
+        background: var(--surface-soft);
+      }
+
+      .badge {
+        display: inline-flex;
+        justify-content: center;
+        border-radius: 6px;
+        padding: 4px 8px;
+        background: var(--surface-mint);
+        color: var(--primary-dark);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .box {
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .box.tint {
+        background: var(--surface-soft);
+      }
+
+      .box.mint {
+        background: var(--surface-mint);
+      }
+
+      .list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .list li {
+        display: flex;
+        gap: 9px;
+        color: var(--muted);
+      }
+
+      .list li::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 8px;
+        height: 8px;
+        margin-top: 9px;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .step {
+        min-height: 112px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .step-num {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        margin-bottom: 10px;
+        border-radius: 7px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .matrix {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--surface-soft);
+        color: var(--primary-dark);
+        font-size: 13px;
+      }
+
+      td {
+        color: var(--muted);
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .timeline {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .phase {
+        padding: 18px;
+        border-left: 5px solid var(--primary);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .phase:nth-child(2) {
+        border-left-color: var(--accent);
+      }
+
+      .phase:nth-child(3) {
+        border-left-color: var(--violet);
+      }
+
+      .phase:nth-child(4) {
+        border-left-color: var(--green);
+      }
+
+      .note {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .source {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      @media (max-width: 920px) {
+        main {
+          width: min(100% - 28px, 720px);
+        }
+
+        .hero,
+        .grid-2,
+        .grid-3,
+        .timeline {
+          grid-template-columns: 1fr;
+        }
+
+        .flow {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .mock-body {
+          grid-template-columns: 1fr;
+        }
+
+        .mock-nav {
+          display: none;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        main {
+          width: 100%;
+        }
+
+        section {
+          min-height: auto;
+          break-inside: avoid;
+          padding: 28px 0;
+        }
+
+        .hero {
+          min-height: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">ClinicFlow MVP</div>
+          <h1>オンライン診療から在庫・処方・発送までつなぐ、クリニック業務の一体管理。</h1>
+          <p class="lead">
+            小規模クリニック向けに、予約、本人確認、同意、問診、診療記録補助、処方/商品確定、在庫仮引当、決済ステータス、発送/受け取り、監査ログを一つの流れで扱うMVPです。
+          </p>
+          <div class="hero-actions">
+            <span class="pill primary">外部ビデオURL方式から開始</span>
+            <span class="pill">患者アプリ / PWA</span>
+            <span class="pill">PC管理画面</span>
+            <span class="pill">簡易カルテ</span>
+            <span class="pill">在庫・ロット管理</span>
+          </div>
+        </div>
+        <div class="mock" aria-label="ClinicFlow mock dashboard">
+          <div class="mock-top">
+            <div class="brand"><span class="brand-mark">CF</span>ClinicFlow</div>
+            <span class="badge">本日の診療</span>
+          </div>
+          <div class="mock-body">
+            <div class="mock-nav">
+              <div class="nav-line active"></div>
+              <div class="nav-line"></div>
+              <div class="nav-line"></div>
+              <div class="nav-line"></div>
+              <div class="nav-line"></div>
+              <div class="nav-line"></div>
+            </div>
+            <div class="mock-content">
+              <div class="kpis">
+                <div class="mini-panel"><span>診療待ち</span><strong>8</strong></div>
+                <div class="mini-panel"><span>未回答問診</span><strong>3</strong></div>
+                <div class="mini-panel"><span>在庫注意</span><strong>5</strong></div>
+              </div>
+              <div class="rows">
+                <div class="row"><div class="bar"></div><div class="bar"></div><div class="bar"></div><span class="badge">診療中</span></div>
+                <div class="row"><div class="bar"></div><div class="bar"></div><div class="bar"></div><span class="badge">問診済</span></div>
+                <div class="row"><div class="bar"></div><div class="bar"></div><div class="bar"></div><span class="badge">発送待</span></div>
+                <div class="row"><div class="bar"></div><div class="bar"></div><div class="bar"></div><span class="badge">在庫引当</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="grid-2">
+          <div>
+            <div class="eyebrow">Problem</div>
+            <h2>小規模クリニックでは、診療前後の業務が分断されやすい。</h2>
+            <p>
+              予約、問診、オンライン診療、処方、在庫、決済、発送、患者連絡が別々のツールに分かれると、確認漏れや二重入力が発生しやすくなります。
+            </p>
+          </div>
+          <div class="grid-2">
+            <div class="box tint">
+              <h3>現場で起きること</h3>
+              <ul class="list">
+                <li>問診確認と診療ステータスがつながらない</li>
+                <li>医師の処方確定と在庫引当が別管理になる</li>
+                <li>発送/受け取り状況が患者対応に反映されにくい</li>
+              </ul>
+            </div>
+            <div class="box mint">
+              <h3>ClinicFlow の狙い</h3>
+              <ul class="list">
+                <li>診療前から診療後まで一つの業務線にする</li>
+                <li>医療判断は医師が行い、事務処理を支援する</li>
+                <li>在庫と処方/商品を安全に連動させる</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="eyebrow">Core Flow</div>
+        <h2>価値の中心は、診療ルームを起点に業務が進むこと。</h2>
+        <div class="flow">
+          <div class="step"><span class="step-num">1</span><h3>予約</h3><p>診療メニュー、日時、医師を選択。</p></div>
+          <div class="step"><span class="step-num">2</span><h3>本人確認・同意</h3><p>オンライン診療前の安全確認。</p></div>
+          <div class="step"><span class="step-num">3</span><h3>事前問診</h3><p>症状、既往歴、希望商品を登録。</p></div>
+          <div class="step"><span class="step-num">4</span><h3>診療ルーム</h3><p>外部ビデオURLから開始し、状態を管理。</p></div>
+          <div class="step"><span class="step-num">5</span><h3>医師記録</h3><p>SOAPメモとオンライン診療可否判断。</p></div>
+          <div class="step"><span class="step-num">6</span><h3>処方・在庫</h3><p>医師確定後に仮引当、発送後に正式出庫。</p></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="grid-2">
+          <div>
+            <div class="eyebrow">Users</div>
+            <h2>患者・医師・スタッフの役割を明確に分ける。</h2>
+            <p>
+              患者が入力できるのは希望や症状まで。診断、処方、オンライン診療可否、対面診療への切替は医師が判断します。
+            </p>
+          </div>
+          <div class="matrix">
+            <table>
+              <thead><tr><th>ユーザー</th><th>主な役割</th><th>制限</th></tr></thead>
+              <tbody>
+                <tr><td>患者</td><td>予約、問診、希望商品、診療状況確認</td><td>診断・処方確定は不可</td></tr>
+                <tr><td>医師</td><td>診療、SOAP、処方確定、対面切替</td><td>在庫数量の直接編集は不可</td></tr>
+                <tr><td>スタッフ</td><td>予約、在庫、発送、決済ステータス</td><td>医療判断・処方確定は不可</td></tr>
+                <tr><td>管理者</td><td>自院の全体管理、監査ログ確認</td><td>他院データは不可</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="eyebrow">MVP</div>
+        <h2>最初は「外部ビデオURL + 診療ルーム管理」で作る。</h2>
+        <div class="grid-3">
+          <div class="box">
+            <h3>患者側</h3>
+            <ul class="list">
+              <li>スマホ前提の患者ダッシュボード</li>
+              <li>予約、問診、待合室、診療後確認</li>
+              <li>支払い・発送/受け取り状況の確認</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>医師側</h3>
+            <ul class="list">
+              <li>診療待ちキュー</li>
+              <li>問診・添付画像・既往歴の確認</li>
+              <li>SOAP、処方/商品選択、対面切替</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>スタッフ側</h3>
+            <ul class="list">
+              <li>予約・患者情報・在庫管理</li>
+              <li>入庫/出庫、期限、ロット管理</li>
+              <li>決済、発送/受け取り、患者連絡</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note">
+          MVPでは録画・録音、自前WebRTC、電子カルテ連携、電子処方箋連携、レセコン連携、AI診断、AI処方提案は実装しません。
+        </div>
+      </section>
+
+      <section>
+        <div class="eyebrow">Next Steps</div>
+        <h2>次の一手は、見せられるプロトタイプから本番MVP設計へ進めること。</h2>
+        <div class="timeline">
+          <div class="phase">
+            <h3>1. 画面デモ整理</h3>
+            <p>既存モックに色味を反映し、診療ルーム導線を追加する。</p>
+          </div>
+          <div class="phase">
+            <h3>2. 共有資料化</h3>
+            <p>概要資料、画面スクショ、業務フローを見せられる状態にする。</p>
+          </div>
+          <div class="phase">
+            <h3>3. Next.js化</h3>
+            <p>DBスキーマ、認証、権限、APIを持つ本番MVP土台へ移行する。</p>
+          </div>
+          <div class="phase">
+            <h3>4. 実運用検証</h3>
+            <p>関連資料と照らし、連携・契約・運用論点を整理する。</p>
+          </div>
+        </div>
+        <p class="source">
+          参考: 厚生労働省「オンライン診療について」「オンライン診療の適切な実施に関する指針」。実運用前には最新資料と専門家確認が必要。
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

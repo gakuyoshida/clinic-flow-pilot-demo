@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClinicFlow Pilot Demo</title>
+    <style>
+      :root {
+        --bg: #fbfaf8;
+        --surface: #ffffff;
+        --surface-soft: #f7f3f8;
+        --line: #e6dce5;
+        --text: #343a40;
+        --muted: #735147;
+        --primary: #b966a1;
+        --primary-dark: #8f4d7b;
+        --accent: #29b8ca;
+        --shadow: 0 18px 46px rgba(115, 81, 71, 0.11);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Hiragino Sans", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
+        line-height: 1.65;
+        letter-spacing: 0;
+      }
+
+      main {
+        width: min(960px, calc(100% - 32px));
+        padding: 56px 0;
+      }
+
+      .eyebrow {
+        color: var(--primary-dark);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      h1 {
+        margin: 10px 0 12px;
+        font-size: clamp(32px, 6vw, 56px);
+        line-height: 1.12;
+        letter-spacing: 0;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .lead {
+        max-width: 720px;
+        font-size: 18px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 32px;
+      }
+
+      a {
+        min-height: 190px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        color: inherit;
+        text-decoration: none;
+        box-shadow: var(--shadow);
+      }
+
+      a:hover {
+        border-color: var(--primary);
+        background: var(--surface-soft);
+      }
+
+      strong {
+        display: block;
+        font-size: 22px;
+      }
+
+      span {
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      .note {
+        margin-top: 28px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface-soft);
+        font-size: 13px;
+      }
+
+      @media (max-width: 720px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">ClinicFlow Pilot Demo</div>
+      <h1>オンライン診療から在庫・処方・発送までつなぐMVP</h1>
+      <p class="lead">
+        小規模クリニック向けの業務デモです。提案説明用の概要資料と、画面操作を確認できる静的モックを公開しています。
+      </p>
+      <div class="grid">
+        <a href="./proposal.html">
+          <div>
+            <strong>概要資料を見る</strong>
+            <p>課題、業務フロー、MVP範囲、次の進め方を1本で確認できます。</p>
+          </div>
+          <span>Open proposal</span>
+        </a>
+        <a href="./mock/">
+          <div>
+            <strong>画面モックを見る</strong>
+            <p>管理者・医師・スタッフ・患者の画面をダミーデータで確認できます。</p>
+          </div>
+          <span>Open mock app</span>
+        </a>
+      </div>
+      <p class="note">
+        この公開ページには、非公開資料、契約書、PDF、実患者情報は含めていません。
+      </p>
+    </main>
+  </body>
+</html>
