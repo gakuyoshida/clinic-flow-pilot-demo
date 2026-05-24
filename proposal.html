@@ -479,9 +479,9 @@
       <section class="hero">
         <div>
           <div class="eyebrow">ClinicFlow MVP</div>
-          <h1>オンライン診療を、まず小さく安全に始める。</h1>
+          <h1>オンライン診療を、現場でちゃんと回る形に。</h1>
           <p class="lead">
-            ClinicFlow は、小規模クリニック向けに、既存Web予約後の患者導線、カード登録、問診、診療ルーム、医師記録、支払い状態を一つの流れで扱うオンライン診療MVP案です。既存ホームページ、Web予約、LINE、決済端末を置き換える提案ではありません。
+            ClinicFlow は、小規模クリニック向けに、既存Web予約後の患者導線、カード登録、問診、診療ルーム、医師記録、支払い状態を一つの流れで扱うオンライン診療の導入・運用設計案です。LINEは患者さんが迷わず戻れる入口として使い、本格的な自動通知やリッチメニュー連携は必要性を見ながら追加します。
           </p>
           <div class="actions" aria-label="公開デモリンク">
             <a class="button primary" href="https://gakuyoshida.github.io/clinic-flow-pilot-demo/" target="_blank" rel="noreferrer">入口ページ</a>
@@ -539,10 +539,38 @@
               <ul class="list">
                 <li>診療前から診療後まで一つの業務線で追える</li>
                 <li>医療判断は医師が行い、周辺業務を支援する</li>
-                <li>既存Web予約の完了後に「診療準備へ進む」ボタンでつなぐ</li>
+                <li>既存Web予約やLINEのボタンから「診療準備へ進む」導線でつなぐ</li>
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="eyebrow">Offer</div>
+        <h2>初回提案は、全部入りではなく「オンライン診療が回る最小構成」にする。</h2>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>初期導入で整えること</h3>
+            <ul class="list">
+              <li>既存HP、Web予約完了画面、LINE、QRからオンライン診療画面を開く入口</li>
+              <li>患者側の予約日時、カード登録、問診、診療ルーム、支払い状態の表示</li>
+              <li>医院側の本日のオンライン診療、カード未登録、問診未回答、診療詳細の確認</li>
+              <li>受付スタッフが案内しやすい順番と文面</li>
+            </ul>
+          </div>
+          <div class="panel mint">
+            <h3>必要になったら追加すること</h3>
+            <ul class="list">
+              <li>LINEリッチメニュー、LINEログイン、自動リマインド</li>
+              <li>前日/当日のLINE通知、問診未回答通知</li>
+              <li>既存予約ID連携、予約完了画面との自動接続</li>
+              <li>電子カルテ、レセコン、保険診療系連携</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note">
+          患者さんに毎回URLを探してもらうのではなく、LINEやホームページの「オンライン診療」ボタンから同じ画面へ戻れる設計にします。ただし、医療情報やカード情報はLINE本文に載せず、ClinicFlow画面と決済サービス側で扱います。
         </div>
       </section>
 
@@ -551,7 +579,7 @@
         <h2>最初のMVPは、外部ビデオURL + 診療ルーム管理で始める。</h2>
         <div class="flow">
           <div class="step"><span class="step-num">1</span><h3>既存予約</h3><p>既存Web予約や電話で予約確定。</p></div>
-          <div class="step"><span class="step-num">2</span><h3>準備ボタン</h3><p>予約完了後にClinicFlowへ進む。</p></div>
+          <div class="step"><span class="step-num">2</span><h3>HP/LINE入口</h3><p>予約完了後やLINEボタンからClinicFlowへ進む。</p></div>
           <div class="step"><span class="step-num">3</span><h3>カード登録</h3><p>診療前に支払い方法を確認。請求は診療後。</p></div>
           <div class="step"><span class="step-num">4</span><h3>本人確認・同意</h3><p>オンライン診療前の安全確認。</p></div>
           <div class="step"><span class="step-num">5</span><h3>問診</h3><p>症状、既往歴、相談内容を登録。</p></div>
@@ -560,7 +588,7 @@
           <div class="step"><span class="step-num">8</span><h3>支払い履歴</h3><p>診療後の確定内容を確認。</p></div>
         </div>
         <div class="note">
-          MVPでは自前WebRTC、録画/録音、電子カルテ連携、レセコン連携、電子処方箋連携、AI診断、AI処方提案は扱いません。
+          患者画面には予約日時と準備状況を常に表示します。LINE通知は必須機能ではなく、前日リマインドや問診未回答対策として後から追加できる補助機能にします。
         </div>
       </section>
 
@@ -594,7 +622,7 @@
             <tr><th>領域</th><th>初期MVPでやること</th></tr>
           </thead>
           <tbody>
-            <tr><td>患者側</td><td>予約確認、カード登録/支払い方法確認、問診、診療ルーム入室、支払い状態/履歴確認</td></tr>
+            <tr><td>患者側</td><td>予約確認、カード登録/支払い方法確認、問診、診療ルーム入室、支払い状態/履歴確認。LINEやHPのボタンから同じ画面へ戻れる</td></tr>
             <tr><td>医師側</td><td>診療待ち一覧、患者情報/問診確認、ビデオ診療、SOAPメモ</td></tr>
             <tr><td>スタッフ側</td><td>予約確認、カード未登録確認、問診未回答確認、診療ルーム案内、支払いステータス</td></tr>
             <tr><td>共通</td><td>権限管理、監査ログ、患者希望と医師確定処方の分離</td></tr>
@@ -621,7 +649,7 @@
               <li>予約完了画面の「オンライン診療の準備へ進む」ボタン</li>
               <li>紙QR、LINEボタン、電話予約後のスタッフ代行登録</li>
               <li>支払い方法登録、領収書、未払い確認</li>
-              <li>LINEの問診リマインド、診療後フォロー</li>
+              <li>LINEリッチメニュー、問診リマインド、診療後フォロー</li>
               <li>自由診療の商品、在庫、発送ステータス管理</li>
             </ul>
           </div>
@@ -636,18 +664,19 @@
             <h3>支援範囲</h3>
             <ul class="list">
               <li>既存Web予約完了後の案内文/ボタン設計</li>
+              <li>LINEからオンライン診療画面へ戻る入口設計</li>
               <li>高齢患者向けのQR、電話、家族サポート導線</li>
               <li>カード登録、問診、入室案内の順番設計</li>
               <li>受付スタッフ向けの案内手順</li>
             </ul>
           </div>
           <div class="panel soft">
-            <h3>費用感のたたき台</h3>
+            <h3>見積りで分けるもの</h3>
             <ul class="list">
-              <li>初回パイロット: 15万〜30万円</li>
-              <li>導入設計パック: 30万〜60万円</li>
-              <li>接続/実装込み: 60万〜150万円以上</li>
-              <li>金額はヒアリング後に調整</li>
+              <li>初期導入: 患者導線、画面設定、運用テスト</li>
+              <li>月額利用: システム利用、保守、軽微調整</li>
+              <li>追加開発: LINE自動通知、予約ID連携、外部システム連携</li>
+              <li>金額はヒアリング後に確定</li>
             </ul>
           </div>
         </div>
@@ -664,7 +693,7 @@
           <li>医師が診療中に見たい情報は何ですか。</li>
           <li>オンライン診療の予約は、既存Web予約で足りていますか。別導線が必要ですか。</li>
           <li>患者さんへの連絡は、今はどの手段を使っていますか。</li>
-          <li>LINEやWeb予約との接続は、最初から必要ですか。後回しでよいですか。</li>
+          <li>LINEは入口だけで足りますか。通知やリッチメニューまで必要ですか。</li>
           <li>最初のMVPで不要な画面、後回しでよい機能はありますか。</li>
         </ol>
       </section>
