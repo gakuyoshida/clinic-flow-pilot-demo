@@ -320,6 +320,74 @@
         font-size: 13px;
       }
 
+      .fit-map {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1.12fr) 34px minmax(0, 1fr);
+        gap: 10px;
+        align-items: stretch;
+        margin-top: 20px;
+      }
+
+      .map-box {
+        min-height: 210px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .map-box.core {
+        border-color: rgba(41, 184, 202, 0.5);
+        background: var(--surface-mint);
+      }
+
+      .map-label {
+        display: inline-flex;
+        margin-bottom: 8px;
+        color: var(--primary-dark);
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .map-arrow {
+        display: grid;
+        place-items: center;
+        color: var(--primary-dark);
+        font-size: 28px;
+        font-weight: 900;
+      }
+
+      .mini-steps {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .mini-step {
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .two-lanes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .lane {
+        border-left: 5px solid var(--accent);
+      }
+
+      .lane.clinic {
+        border-left-color: var(--primary);
+      }
+
       .question-list {
         display: grid;
         gap: 10px;
@@ -417,8 +485,15 @@
         .hero,
         .grid-2,
         .grid-3,
-        .grid-4 {
+        .grid-4,
+        .fit-map,
+        .two-lanes {
           grid-template-columns: 1fr;
+        }
+
+        .map-arrow {
+          transform: rotate(90deg);
+          min-height: 26px;
         }
 
         .flow {
@@ -571,6 +646,62 @@
         </div>
         <div class="note">
           患者さんに毎回URLを探してもらうのではなく、LINEやホームページの「オンライン診療」ボタンから同じ画面へ戻れる設計にします。ただし、医療情報やカード情報はLINE本文に載せず、ClinicFlow画面と決済サービス側で扱います。
+        </div>
+      </section>
+
+      <section id="fit">
+        <div class="eyebrow">Fit</div>
+        <h2>ClinicFlowがはまる場所を、既存導線の中に見える化する。</h2>
+        <p>
+          既存ホームページやWeb予約を置き換えるのではなく、予約が入った後の「オンライン診療の準備」から「診療後の支払い確認」までを受け持ちます。
+        </p>
+        <div class="fit-map" aria-label="ClinicFlowが既存導線にはまる流れ">
+          <div class="map-box">
+            <span class="map-label">既存のまま活かす</span>
+            <h3>予約の入口</h3>
+            <ul class="list">
+              <li>公式ホームページ</li>
+              <li>既存Web予約</li>
+              <li>電話予約</li>
+              <li>既存LINEや紙QR</li>
+            </ul>
+          </div>
+          <div class="map-arrow" aria-hidden="true">→</div>
+          <div class="map-box core">
+            <span class="map-label">ClinicFlowで整える</span>
+            <h3>オンライン診療の準備画面</h3>
+            <div class="mini-steps">
+              <div class="mini-step">予約日時を表示</div>
+              <div class="mini-step">カード登録/支払い方法確認</div>
+              <div class="mini-step">問診回答</div>
+              <div class="mini-step">診療ルームへ入室</div>
+              <div class="mini-step">支払い状態/履歴を確認</div>
+            </div>
+          </div>
+          <div class="map-arrow" aria-hidden="true">→</div>
+          <div class="map-box">
+            <span class="map-label">必要な外部サービス</span>
+            <h3>置き換えずにつなぐ先</h3>
+            <ul class="list">
+              <li>外部ビデオURL</li>
+              <li>外部決済サービス</li>
+              <li>既存会計運用</li>
+              <li>必要時のLINE通知</li>
+            </ul>
+          </div>
+        </div>
+        <div class="two-lanes">
+          <div class="panel lane">
+            <h3>患者さん側</h3>
+            <p>LINEやホームページの「オンライン診療」ボタンから、予約日、カード登録、問診、入室ボタンを確認します。</p>
+          </div>
+          <div class="panel lane clinic">
+            <h3>クリニック側</h3>
+            <p>「本日の業務」と「診療詳細」で、カード未登録、問診未回答、入室状況、支払い状態を確認します。</p>
+          </div>
+        </div>
+        <div class="note">
+          LINEは入口と通知の役割にとどめ、医療情報やカード情報はLINE本文に載せません。必要性が見えた後に、リッチメニューや自動通知を追加します。
         </div>
       </section>
 
