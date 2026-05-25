@@ -1205,7 +1205,7 @@ function renderPlanBanner() {
       <div class="plan-summary">
         <span class="eyebrow">この医院で使う機能</span>
         <h2>予約確認・問診・診療ルーム・支払い状態を一つの流れで確認</h2>
-        <p>既存のホームページ、Web予約、LINE、決済端末を置き換えず、LINEやHPからオンライン診療画面へ戻れる導線として小さく始めます。</p>
+        <p>既存のホームページ、Web予約、LINE、決済端末を置き換えず、スマホに追加したClinicFlowアプリ/患者画面でオンライン診療の準備を進めます。</p>
       </div>
       <div class="addon-strip" aria-label="有効な機能">
         <span class="addon-chip active"><strong>Base</strong>オンライン診療</span>
@@ -1738,7 +1738,7 @@ function renderClinicSettings() {
           <div class="detail-list">
             <div class="detail-item"><span>診療前</span><strong>予約確認、問診未回答、入室案内</strong></div>
             <div class="detail-item"><span>診療後</span><strong>${esc(postVisitNotice)}</strong></div>
-            <div class="detail-item"><span>送信手段</span><strong>初期はLINE/HPから開く入口。自動通知は追加開発</strong></div>
+            <div class="detail-item"><span>送信手段</span><strong>初期はClinicFlowアプリ内表示。LINE通知は追加開発</strong></div>
             <div class="detail-item"><span>配信停止</span><strong>実運用では患者同意と停止導線が必須</strong></div>
           </div>
         </div>
@@ -1749,10 +1749,10 @@ function renderClinicSettings() {
           <div class="detail-list">
             <div class="detail-item"><span>オンライン診療URL</span><strong>clinicflow.example/aoba/online</strong></div>
             <div class="detail-item"><span>HP設置用リンク</span><strong>既存のWEB予約を置き換えず、オンライン診療枠だけ接続</strong></div>
-            <div class="detail-item"><span>LINE用リンク</span><strong>問診/診療ルームへ誘導。医療情報本文は載せない</strong></div>
+            <div class="detail-item"><span>アプリ追加リンク</span><strong>ダウンロード感覚でClinicFlow患者画面を追加。医療情報本文は通知に載せない</strong></div>
             <div class="detail-item"><span>QRコード想定</span><strong>院内掲示、紙案内、診察券同封で利用</strong></div>
           </div>
-          <div class="workflow-note" style="margin-top:12px;">初回提案では既存HP、Web予約、LINE、stera決済を置き換えません。LINEはオンライン診療画面へ戻る入口として使い、リッチメニューや自動通知は必要になった場合だけ追加します。</div>
+          <div class="workflow-note" style="margin-top:12px;">初回提案では既存HP、Web予約、LINE、stera決済を置き換えません。患者さんにはClinicFlowアプリ/患者画面をダウンロードに近い感覚で追加してもらい、LINE組み込みや自動通知は必要になった場合だけ追加します。</div>
         </div>
       </section>
       <section class="panel">
@@ -1839,7 +1839,7 @@ function renderPatientDashboard(patient) {
   const needsQuestionnaire = !response || response.status === "未回答";
   const needsPaymentMethod = paymentMethodStatus(payment) !== "カード登録済み";
   return `
-    ${renderViewTitle("ホーム", "LINEやホームページのオンライン診療ボタンから開き、予約日と次に必要な手続きだけを確認します。")}
+    ${renderViewTitle("ホーム", "スマホに追加したClinicFlowアプリ/患者画面から開き、予約日と次に必要な手続きだけを確認します。")}
     <section class="panel action-panel">
       <div class="panel-header">
         <div>

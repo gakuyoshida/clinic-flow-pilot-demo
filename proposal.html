@@ -415,7 +415,7 @@
         background: #fbf8fb;
       }
 
-      .site-button.line,
+      .site-button.app,
       .phone-step.active,
       .service-pill.active {
         border-color: rgba(41, 184, 202, 0.6);
@@ -703,7 +703,7 @@
           <div class="eyebrow">ClinicFlow MVP</div>
           <h1>オンライン診療を、現場でちゃんと回る形に。</h1>
           <p class="lead">
-            ClinicFlow は、小規模クリニック向けに、既存Web予約後の患者導線、カード登録、問診、診療ルーム、医師記録、支払い状態を一つの流れで扱うオンライン診療の導入・運用設計案です。LINEは患者さんが迷わず戻れる入口として使い、本格的な自動通知やリッチメニュー連携は必要性を見ながら追加します。
+            ClinicFlow は、小規模クリニック向けに、既存Web予約後の患者導線、カード登録、問診、診療ルーム、医師記録、支払い状態を一つの流れで扱うオンライン診療の導入・運用設計案です。患者さんはClinicFlowの患者アプリ/患者画面をスマホに追加し、ダウンロードしたアプリに近い感覚で準備を進めます。LINE連携は必要性を見ながら追加します。
           </p>
           <div class="actions" aria-label="公開デモリンク">
             <a class="button primary" href="https://gakuyoshida.github.io/clinic-flow-pilot-demo/" target="_blank" rel="noreferrer">入口ページ</a>
@@ -761,7 +761,7 @@
               <ul class="list">
                 <li>診療前から診療後まで一つの業務線で追える</li>
                 <li>医療判断は医師が行い、周辺業務を支援する</li>
-                <li>既存Web予約やLINEのボタンから「診療準備へ進む」導線でつなぐ</li>
+                <li>既存サイトからClinicFlowアプリへ進む導線でつなぐ</li>
               </ul>
             </div>
           </div>
@@ -775,7 +775,7 @@
           <div class="panel">
             <h3>初期導入で整えること</h3>
             <ul class="list">
-              <li>既存HP、Web予約完了画面、LINE、QRからオンライン診療画面を開く入口</li>
+              <li>既存HPやQRからClinicFlowアプリ/患者画面を追加する入口</li>
               <li>患者側の予約日時、カード登録、問診、診療ルーム、支払い状態の表示</li>
               <li>医院側の本日のオンライン診療、カード未登録、問診未回答、診療詳細の確認</li>
               <li>受付スタッフが案内しやすい順番と文面</li>
@@ -792,17 +792,17 @@
           </div>
         </div>
         <div class="note">
-          患者さんに毎回URLを探してもらうのではなく、LINEやホームページの「オンライン診療」ボタンから同じ画面へ戻れる設計にします。ただし、医療情報やカード情報はLINE本文に載せず、ClinicFlow画面と決済サービス側で扱います。
+          患者さんに毎回URLを探してもらうのではなく、ホームページやQRからClinicFlowアプリ/患者画面を追加し、同じ画面へ戻れる設計にします。ネイティブアプリに限定せず、まずはスマホWeb/PWAを「アプリを追加」ボタンで案内し、患者さんにはダウンロードに近い体験として見せます。LINE連携は必要になった場合の追加開発として扱います。
         </div>
       </section>
 
       <section id="fit">
         <div class="eyebrow">Fit</div>
-        <h2>患者さんは、既存サイトのLINE入口からオンライン診療へ進む。</h2>
+        <h2>患者さんは、ClinicFlowアプリを追加してオンライン診療へ進む。</h2>
         <p>
-          既存ホームページやWeb予約を置き換えるのではなく、オンライン診療を希望する患者さんだけがLINEから準備画面へ進みます。患者さんはスマホで予約日、カード登録、問診、入室ボタンを確認し、クリニック側は本日の業務画面で進捗を見ます。
+          既存ホームページやWeb予約を置き換えるのではなく、オンライン診療を希望する患者さんだけがClinicFlowの患者アプリを追加して準備画面へ進みます。患者さんはスマホで予約日、カード登録、問診、入室ボタンを確認し、クリニック側は本日の業務画面で進捗を見ます。ネイティブアプリではなくても、ボタンを押して追加できる入口にすることで、毎回URLを探さない運用にします。
         </p>
-        <div class="journey-scene" aria-label="既存サイトからLINEを経由してオンライン診療へ進む流れ">
+        <div class="journey-scene" aria-label="既存サイトからClinicFlowアプリを追加してオンライン診療へ進む流れ">
           <div class="journey-row">
             <div class="scene-card">
               <div class="browser-bar">
@@ -811,26 +811,26 @@
               </div>
               <span class="scene-kicker">既存サイト</span>
               <h3>予約ボタンはそのまま</h3>
-              <p>通常のWeb予約は置き換えず、オンライン診療を希望する人だけ別入口へ案内します。</p>
+              <p>通常のWeb予約は置き換えず、オンライン診療を希望する人だけClinicFlowアプリへ案内します。</p>
               <div class="site-buttons">
                 <div class="site-button muted">WEB予約</div>
-                <div class="site-button line">LINEでオンライン診療</div>
+                <div class="site-button app">ClinicFlowアプリを追加</div>
                 <div class="site-button muted">アクセス・診療時間</div>
               </div>
             </div>
-            <div class="scene-arrow"><strong>→</strong>LINEへ</div>
+            <div class="scene-arrow"><strong>→</strong>アプリ追加</div>
             <div class="scene-card">
               <div class="chat-header">
-                <span>LINE公式アカウント</span>
-                <span>友だち登録済み</span>
+                <span>ClinicFlowアプリ</span>
+                <span>追加画面</span>
               </div>
               <div class="chat-body">
-                <div class="chat-bubble user">オンライン診療を使いたいです</div>
-                <div class="chat-bubble">予約日時と準備状況を確認できます</div>
-                <span class="chat-action">オンライン診療の準備へ</span>
+                <div class="chat-bubble">このクリニックのオンライン診療アプリを追加します</div>
+                <div class="chat-bubble user">ホーム画面に追加</div>
+                <span class="chat-action">ClinicFlowを開く</span>
               </div>
             </div>
-            <div class="scene-arrow"><strong>→</strong>準備画面へ</div>
+            <div class="scene-arrow"><strong>→</strong>診療準備へ</div>
             <div class="scene-card">
               <div class="phone-frame">
                 <div class="phone-screen">
@@ -870,12 +870,12 @@
                 <div class="service-pill active">外部ビデオURL</div>
                 <div class="service-pill active">外部決済サービス</div>
                 <div class="service-pill">既存Web予約</div>
-                <div class="service-pill">必要時のLINE通知</div>
+                <div class="service-pill">必要時のLINE/通知連携</div>
               </div>
             </div>
           </div>
           <div class="note">
-            LINEは入口と通知の役割にとどめ、医療情報やカード情報はLINE本文に載せません。必要性が見えた後に、リッチメニューや自動通知を追加します。
+            初期導入ではClinicFlowアプリ/患者画面を主役にします。LINEの中に組み込む開発、リッチメニュー、自動通知は必要性が見えた後の追加開発として扱います。
           </div>
         </div>
       </section>
@@ -885,7 +885,7 @@
         <h2>最初のMVPは、外部ビデオURL + 診療ルーム管理で始める。</h2>
         <div class="flow">
           <div class="step"><span class="step-num">1</span><h3>既存予約</h3><p>既存Web予約や電話で予約確定。</p></div>
-          <div class="step"><span class="step-num">2</span><h3>HP/LINE入口</h3><p>予約完了後やLINEボタンからClinicFlowへ進む。</p></div>
+          <div class="step"><span class="step-num">2</span><h3>アプリ追加</h3><p>予約完了後やQRから、ダウンロードに近い感覚でClinicFlowを追加。</p></div>
           <div class="step"><span class="step-num">3</span><h3>カード登録</h3><p>診療前に支払い方法を確認。請求は診療後。</p></div>
           <div class="step"><span class="step-num">4</span><h3>本人確認・同意</h3><p>オンライン診療前の安全確認。</p></div>
           <div class="step"><span class="step-num">5</span><h3>問診</h3><p>症状、既往歴、相談内容を登録。</p></div>
@@ -928,7 +928,7 @@
             <tr><th>領域</th><th>初期MVPでやること</th></tr>
           </thead>
           <tbody>
-            <tr><td>患者側</td><td>予約確認、カード登録/支払い方法確認、問診、診療ルーム入室、支払い状態/履歴確認。LINEやHPのボタンから同じ画面へ戻れる</td></tr>
+            <tr><td>患者側</td><td>予約確認、カード登録/支払い方法確認、問診、診療ルーム入室、支払い状態/履歴確認。ClinicFlowアプリ/患者画面から同じ画面へ戻れる</td></tr>
             <tr><td>医師側</td><td>診療待ち一覧、患者情報/問診確認、ビデオ診療、SOAPメモ</td></tr>
             <tr><td>スタッフ側</td><td>予約確認、カード未登録確認、問診未回答確認、診療ルーム案内、支払いステータス</td></tr>
             <tr><td>共通</td><td>権限管理、監査ログ、患者希望と医師確定処方の分離</td></tr>
@@ -970,7 +970,7 @@
             <h3>支援範囲</h3>
             <ul class="list">
               <li>既存Web予約完了後の案内文/ボタン設計</li>
-              <li>LINEからオンライン診療画面へ戻る入口設計</li>
+              <li>ClinicFlowアプリ追加画面、QR、患者案内の設計</li>
               <li>高齢患者向けのQR、電話、家族サポート導線</li>
               <li>カード登録、問診、入室案内の順番設計</li>
               <li>受付スタッフ向けの案内手順</li>
@@ -999,7 +999,7 @@
           <li>医師が診療中に見たい情報は何ですか。</li>
           <li>オンライン診療の予約は、既存Web予約で足りていますか。別導線が必要ですか。</li>
           <li>患者さんへの連絡は、今はどの手段を使っていますか。</li>
-          <li>LINEは入口だけで足りますか。通知やリッチメニューまで必要ですか。</li>
+          <li>患者さんにはClinicFlowアプリ/患者画面をどう案内するのが自然ですか。</li>
           <li>最初のMVPで不要な画面、後回しでよい機能はありますか。</li>
         </ol>
       </section>
